@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greifer-Tracker (2 Kameras)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+  h1 { margin: 0 0 12px; font-size: 1.3rem; }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  .card { background: #1c1c1c; padding: 12px 16px; border-radius: 8px; }
+  .imgs { display: flex; gap: 8px; }
+  .imgs img { width: 70%; border-radius: 6px; background: #000; }
+  .imgs img.mask { width: 28%; align-self: flex-start; }
+  label { display: block; margin-top: 6px; font-size: .8rem; }
+  input[type=range] { width: 100%; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  button { padding: 6px 12px; border-radius: 6px; border: 0; cursor: pointer; background: #333; color: #eee; }
+  button:hover { background: #444; }
+  .status { font-size: .8rem; color: #aaa; margin: 4px 0; }
+  .bad { color: #f88; }
+  .pos { display: flex; gap: 24px; font-variant-numeric: tabular-nums; }
+  .pos div { font-size: 2rem; }
+  .pos small { display: block; font-size: .75rem; color: #aaa; }
+  canvas { background: #000; border-radius: 6px; }
+  button.primary { background: #2a6; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #3b7; }
+  button.stop { background: #a33; color: #fff; }
+  button:disabled { opacity: .5; cursor: wait; }
+  select { padding: 6px; border-radius: 6px; background: #222; color: #eee; border: 1px solid #444; }
+  .thumbs { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .thumbs figure { margin: 0; font-size: .8rem; color: #aaa; text-align: center; }
+  .thumbs img { width: 160px; border-radius: 6px; display: block; background: #000; }
+  .placeholder { width: 70%; aspect-ratio: 4/3; border-radius: 6px; background: #000; color: #666;
+                 display: flex; align-items: center; justify-content: center; text-align: center; }
+  .off .imgs img { display: none; }
+  .on .placeholder { display: none; }
+</style>
+</head>
+<body>
+<h1>Greifer-Tracker · 2 Kameras</h1>
+
+<div class="card" style="margin-bottom:16px">
+  <h2>1 · Kameras finden</h2>
+  <div class="row" style="margin-top:0">
+    <button class="primary" id="scan">Kameras suchen</button>
+    <span class="status" id="scanmsg">Beim ersten Mal fragt macOS nach Kamerazugriff – bitte erlauben.</span>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h2>Position Greifer <span id="valid" class="status"></span></h2>
+  <div class="row" style="gap:32px; align-items:flex-start">
+    <div class="pos">
+      <div><small>X · links/rechts (vorne)</small><span id="px">–</span></div>
+      <div><small>Y · vor/zurück (Seite)</small><span id="py">–</span></div>
+      <div><small>Z · Höhe (beide)</small><span id="pz">–</span></div>
+    </div>
+    <div>
+      <small class="status">Draufsicht X/Y</small><br>
+      <canvas id="top" width="200" height="200"></canvas>
+    </div>
+    <div>
+      <small class="status">Höhe Z</small><br>
+      <canvas id="height" width="40" height="200"></canvas>
+    </div>
+  </div>
+  <div class="status" id="zinfo"></div>
+</div>
+
+<div class="grid">
+  <div class="card" data-cam="side"></div>
+  <div class="card" data-cam="front"></div>
+</div>
+
+<script>
+const TITLES = {
+  side: "Kamera Seite → Y (horizontal) + Z (vertikal)",
+  front: "Kamera Vorne → X (horizontal) + Z (vertikal)",
+};
+const SLIDERS = [
+  ["h_min", "Farbton min", 0, 179, 1],
+  ["h_max", "Farbton max", 0, 179, 1],
+  ["s_min", "Sättigung min", 0, 255, 1],
+  ["v_min", "Helligkeit min", 0, 255, 1],
+  ["min_area", "Mindestgröße (px²)", 0, 10000, 10],
+  ["mm_per_px", "mm pro Pixel (0 = Pixel)", 0, 5, 0.01],
+];
+const post = (path, body) => fetch(path, { method: "POST", body: JSON.stringify(body) });
+const ui = {};
+
+for (const card of document.querySelectorAll("[data-cam]")) {
+  const cam = card.dataset.cam;
+  card.innerHTML = `
+    <h2>${TITLES[cam]}</h2>
+    <div class="row" style="margin-top:0">
+      <select data-a="pick"><option value="">– erst Kameras suchen –</option></select>
+      <button class="primary" data-a="connect">Verbinden</button>
+    </div>
+    <div class="status" id="st_${cam}"></div>
+    <div class="imgs">
+      <div class="placeholder">Kamera nicht verbunden</div>
+      <img src="/video/${cam}"><img class="mask" src="/mask/${cam}">
+    </div>
+    <div class="row">
+      <button data-a="origin">Aktuelle Position = Nullpunkt</button>
+      <button data-a="reset">Nullpunkt zurücksetzen</button>
+      <label><input type="checkbox" data-k="flip"> spiegeln</label>
+      <label><input type="checkbox" data-k="invert_h"> horizontale Achse umdrehen</label>
+    </div>
+    <div class="sliders"></div>`;
+  const inputs = {};
+  const box = card.querySelector(".sliders");
+  for (const [key, name, min, max, step] of SLIDERS) {
+    const l = document.createElement("label");
+    l.innerHTML = `${name}: <span></span><input type="range" min="${min}" max="${max}" step="${step}">`;
+    const inp = l.querySelector("input"), out = l.querySelector("span");
+    inp.oninput = () => { out.textContent = inp.value; post("/settings", { cam, [key]: +inp.value }); };
+    inputs[key] = { inp, out };
+    box.appendChild(l);
+  }
+  for (const cb of card.querySelectorAll("[data-k]")) {
+    cb.onchange = () => post("/settings", { cam, [cb.dataset.k]: cb.checked ? 1 : 0 });
+    inputs[cb.dataset.k] = { cb };
+  }
+  card.querySelector('[data-a=origin]').onclick = () => post("/origin", { cam });
+  card.querySelector('[data-a=reset]').onclick = () => post("/origin", { cam, reset: true });
+
+  const pick = card.querySelector('[data-a=pick]');
+  const btn = card.querySelector('[data-a=connect]');
+  btn.onclick = async () => {
+    const on = card.classList.contains("on");
+    if (!on && pick.value === "") { setStatus(cam, "Bitte zuerst eine Kamera auswählen.", true); return; }
+    btn.disabled = true;
+    btn.textContent = on ? "Trenne …" : "Verbinde …";
+    try {
+      const r = await (await post(on ? "/disconnect" : "/connect", { cam, index: +pick.value })).json();
+      if (!r.ok) setStatus(cam, r.error, true);
+    } catch (e) { setStatus(cam, "Server nicht erreichbar – läuft dual_tracker.py?", true); }
+    btn.disabled = false;
+  };
+  card.classList.add("off");
+  ui[cam] = { inputs, init: false, card, pick, btn, msgUntil: 0 };
+}
+
+function setStatus(cam, text, bad) {
+  const st = document.getElementById("st_" + cam);
+  st.textContent = text;
+  st.className = "status" + (bad ? " bad" : "");
+  ui[cam].msgUntil = Date.now() + 4000;  // Meldung kurz stehen lassen
+}
+
+document.getElementById("scan").onclick = async () => {
+  const b = document.getElementById("scan"), msg = document.getElementById("scanmsg");
+  b.disabled = true; b.textContent = "Suche …";
+  msg.textContent = "Kameras werden ausprobiert, das dauert ein paar Sekunden …";
+  try {
+    const r = await (await post("/scan", {})).json();
+    if (!r.ok) throw new Error(r.error);
+    const list = r.cameras;
+    msg.textContent = list.length ? `${list.length} Kamera(s) gefunden. Unten pro Ansicht eine auswählen und verbinden.`
+                                  : "Keine Kamera gefunden. Angeschlossen? Kamerazugriff in den Systemeinstellungen erlaubt?";
+    document.getElementById("thumbs").innerHTML = list.map(c => c.in_use
+      ? `<figure><div class="placeholder" style="width:160px">in Benutzung</div>Kamera ${c.index} (${c.in_use === "side" ? "Seite" : "Vorne"})</figure>`
+      : `<figure><img src="/preview/${c.index}?t=${Date.now()}">Kamera ${c.index} · ${c.size.join("×")}</figure>`).join("");
+    for (const [cam, u] of Object.entries(ui)) {
+      const keep = u.pick.value;
+      u.pick.innerHTML = `<option value="">– Kamera wählen –</option>` +
+        list.map(c => `<option value="${c.index}">Kamera ${c.index}</option>`).join("");
+      if (keep !== "") u.pick.value = keep;
+    }
+    // Vorschlag: erste freie Kamera -> Seite, zweite -> Vorne
+    const free = list.filter(c => !c.in_use).map(c => String(c.index));
+    if (ui.side.pick.value === "" && free[0]) ui.side.pick.value = free[0];
+    if (ui.front.pick.value === "" && free[1]) ui.front.pick.value = free[1];
+  } catch (e) {
+    msg.textContent = "Fehler bei der Suche: " + (e.message || "Server nicht erreichbar – läuft dual_tracker.py?");
+  }
+  b.disabled = false; b.textContent = "Kameras neu suchen";
+};
+
+const fmt = (v, u) => v == null ? "–" : `${v} ${u}`;
+const trail = [];
+
+function drawTop(p) {
+  const c = document.getElementById("top"), g = c.getContext("2d");
+  const range = p.unit === "mm" ? 300 : 320;   // halbe Kantenlänge der Anzeige
+  const S = c.width / 2 / range;
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#333"; g.beginPath();
+  g.moveTo(100, 0); g.lineTo(100, 200); g.moveTo(0, 100); g.lineTo(200, 100); g.stroke();
+  if (p.x != null && p.y != null) { trail.push([p.x, p.y]); if (trail.length > 60) trail.shift(); }
+  g.fillStyle = "#2a6";
+  trail.forEach(([x, y], i) => { g.globalAlpha = i / trail.length; g.fillRect(100 + x * S - 1, 100 - y * S - 1, 3, 3); });
+  g.globalAlpha = 1;
+  if (p.x != null && p.y != null) {
+    g.fillStyle = "#4f8"; g.beginPath(); g.arc(100 + p.x * S, 100 - p.y * S, 6, 0, 7); g.fill();
+  }
+  const h = document.getElementById("height"), hg = h.getContext("2d");
+  hg.clearRect(0, 0, h.width, h.height);
+  hg.strokeStyle = "#333"; hg.beginPath(); hg.moveTo(0, 100); hg.lineTo(40, 100); hg.stroke();
+  if (p.z != null) { hg.fillStyle = "#4f8"; hg.fillRect(8, 100 - p.z * S - 4, 24, 8); }
+}
+
+async function poll() {
+  try {
+    const d = await (await fetch("/state")).json();
+    const p = d.position;
+    document.getElementById("px").textContent = fmt(p.x, p.unit);
+    document.getElementById("py").textContent = fmt(p.y, p.unit);
+    document.getElementById("pz").textContent = fmt(p.z, p.unit);
+    const v = document.getElementById("valid");
+    v.textContent = p.valid ? "· beide Kameras sehen den Greifer" : "· Greifer nicht in beiden Kameras sichtbar";
+    v.className = "status" + (p.valid ? "" : " bad");
+    document.getElementById("zinfo").textContent =
+      p.z_side != null && p.z_front != null
+        ? `Z Seite: ${p.z_side} · Z vorne: ${p.z_front} · Abweichung: ${Math.abs(p.z_side - p.z_front).toFixed(1)} ${p.unit}`
+        : "";
+    drawTop(p);
+
+    for (const [cam, info] of Object.entries(d.cams)) {
+      const u = ui[cam];
+      u.card.classList.toggle("on", info.ok);
+      u.card.classList.toggle("off", !info.ok);
+      if (!u.btn.disabled) {
+        u.btn.textContent = info.ok ? "Trennen" : "Verbinden";
+        u.btn.className = info.ok ? "stop" : "primary";
+      }
+      u.pick.disabled = info.ok;
+      if (info.ok && info.index != null && u.pick.value !== String(info.index)) {
+        if (![...u.pick.options].some(o => o.value === String(info.index)))
+          u.pick.add(new Option(`Kamera ${info.index}`, info.index));
+        u.pick.value = String(info.index);
+      }
+      if (Date.now() > u.msgUntil) {
+        const st = document.getElementById("st_" + cam);
+        st.className = "status" + (info.ok && info.found ? "" : " bad");
+        st.textContent = !info.ok
+          ? (info.error || "Nicht verbunden – Kamera auswählen und „Verbinden“ drücken.")
+          : !info.size[0] ? `Kamera ${info.index} startet …`
+          : `Kamera ${info.index} · ${info.size.join("×")} · ${info.fps} fps · ` +
+            (info.found ? `Pixel (${info.pixel}) → h ${info.axes.h}, v ${info.axes.v} ${info.unit}` : "kein Grün gefunden");
+      }
+      if (!u.init) {
+        for (const [k, el] of Object.entries(u.inputs)) {
+          if (el.cb) el.cb.checked = !!info.settings[k];
+          else { el.inp.value = info.settings[k]; el.out.textContent = info.settings[k]; }
+        }
+        u.init = true;
+      }
+    }
+  } catch (e) {}
+  setTimeout(poll, 100);
+}
+poll();
+</script>
+</body>
+</html>
