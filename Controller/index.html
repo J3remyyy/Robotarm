@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roboterarm Controller</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav id="nav">
+    <button data-tab="control" class="active"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Steuerung</button>
+    <button data-tab="presets"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Presets</button>
+    <button data-tab="scenes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>Szenen</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Einstellungen</button>
+  </nav>
+
+  <div class="view" id="viewStage">
+    <canvas id="cv"></canvas>
+    <div class="camera-overlay" id="cameraOverlay">
+      <div class="camera-grid">
+        <div class="camera-feed active" data-camera="front">
+          <div class="camera-label">Kamera 1</div>
+          <div class="camera-live">Live</div>
+        </div>
+        <div class="camera-feed" data-camera="side">
+          <div class="camera-label">Kamera 2</div>
+          <div class="camera-live">Live</div>
+        </div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="connect" title="Mit dem Roboter per USB-Serial verbinden">🔌 Verbinden</button>
+      <button id="homeArm" title="Alle Motoren auf Home-Position fahren">⌂ Home-Position</button>
+      <button id="homeView" title="3D-Ansicht zurücksetzen">⟲ Home-Ansicht</button>
+    </div>
+    <div class="camera-toggle" aria-label="Kameraansicht wechseln">
+      <button class="camera-btn active" data-view="orbital">3D</button>
+      <button class="camera-btn" data-view="front">Kamera 1</button>
+      <button class="camera-btn" data-view="side">Kamera 2</button>
+    </div>
+    <div class="hint" id="viewHint">Ziehen = Ansicht drehen</div>
+  </div>
+
+  <div class="side" id="side"></div>
+
+  <div class="cards" id="cards"></div>
+</div>
+
+<script src="app.js"></script>
+<script src="tracking.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Tracker (Browser)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+  h1 { margin: 0 0 12px; font-size: 1.3rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  canvas { max-width: 100%; width: 480px; border-radius: 8px; background: #000; }
+  .panel { background: #1c1c1c; padding: 12px 16px; border-radius: 8px; min-width: 260px; }
+  label { display: block; margin-top: 8px; font-size: .85rem; }
+  input[type=range] { width: 100%; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: .85rem; }
+  td, th { padding: 2px 10px; text-align: left; }
+  button { padding: 8px 16px; font-size: 1rem; border-radius: 6px; border: 0; cursor: pointer; }
+  #msg { color: #f88; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>Grüner Objekt-Tracker</h1>
+<button id="start">Kamera starten</button>
+<div id="msg"></div>
+<div class="row">
+  <div><div>Kamera</div><canvas id="view" width="640" height="480"></canvas></div>
+  <div><div>Maske</div><canvas id="maskView" width="320" height="240"></canvas></div>
+  <div class="panel">
+    <strong>Einstellungen</strong>
+    <div id="sliders"></div>
+    <p>Gefunden: <b id="count">0</b></p>
+    <table id="tbl"></table>
+  </div>
+</div>
+
+<video id="cam" playsinline muted style="display:none"></video>
+<script>
+const W = 320, H = 240;            // Verarbeitungsauflösung (klein = schnell)
+const settings = { h_min: 35, h_max: 85, s_min: 80, v_min: 50, min_area: 120 };
+const defs = [
+  ["h_min", "Farbton min", 0, 179],
+  ["h_max", "Farbton max", 0, 179],
+  ["s_min", "Sättigung min", 0, 255],
+  ["v_min", "Helligkeit min", 0, 255],
+  ["min_area", "Mindestgröße (px²)", 0, 3000],
+];
+
+// --- Schieberegler ---
+const box = document.getElementById("sliders");
+for (const [key, name, min, max] of defs) {
+  const l = document.createElement("label");
+  l.innerHTML = `${name}: <span>${settings[key]}</span><br><input type="range" min="${min}" max="${max}" value="${settings[key]}">`;
+  const inp = l.querySelector("input"), out = l.querySelector("span");
+  inp.oninput = () => { settings[key] = +inp.value; out.textContent = inp.value; };
+  box.appendChild(l);
+}
+
+const video = document.getElementById("cam");
+const view = document.getElementById("view"), vctx = view.getContext("2d");
+const maskView = document.getElementById("maskView"), mctx = maskView.getContext("2d");
+const small = document.createElement("canvas");
+small.width = W; small.height = H;
+const sctx = small.getContext("2d", { willReadFrequently: true });
+const maskImg = mctx.createImageData(W, H);
+const mask = new Uint8Array(W * H);
+const visited = new Uint8Array(W * H);
+const stack = new Int32Array(W * H);
+
+function rgb2hsv(r, g, b) {   // Ausgabe im OpenCV-Format: H 0-179, S/V 0-255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 30; if (h < 0) h += 180;
+  }
+  return [h, max ? (d / max) * 255 : 0, max];
+}
+
+function findObjects() {
+  const px = sctx.getImageData(0, 0, W, H).data;
+  const { h_min, h_max, s_min, v_min } = settings;
+  for (let i = 0; i < W * H; i++) {
+    const [h, s, v] = rgb2hsv(px[4 * i], px[4 * i + 1], px[4 * i + 2]);
+    mask[i] = (h >= h_min && h <= h_max && s >= s_min && v >= v_min) ? 1 : 0;
+  }
+  visited.fill(0);
+  const objects = [];
+  for (let start = 0; start < W * H; start++) {
+    if (!mask[start] || visited[start]) continue;
+    let sp = 0, area = 0, sx = 0, sy = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    stack[sp++] = start; visited[start] = 1;
+    while (sp) {
+      const p = stack[--sp], x = p % W, y = (p / W) | 0;
+      area++; sx += x; sy += y;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1]) {
+        if (q >= 0 && mask[q] && !visited[q]) { visited[q] = 1; stack[sp++] = q; }
+      }
+    }
+    if (area >= settings.min_area)
+      objects.push({ x: sx / area, y: sy / area, area, x0, y0, x1, y1 });
+  }
+  return objects;
+}
+
+function frame() {
+  // gespiegeltes Bild in die kleine Arbeitsfläche zeichnen
+  sctx.save(); sctx.scale(-1, 1); sctx.drawImage(video, -W, 0, W, H); sctx.restore();
+  const objects = findObjects();
+
+  // Maske anzeigen
+  for (let i = 0; i < W * H; i++) {
+    const v = mask[i] ? 255 : 0;
+    maskImg.data[4 * i] = maskImg.data[4 * i + 1] = maskImg.data[4 * i + 2] = v;
+    maskImg.data[4 * i + 3] = 255;
+  }
+  mctx.putImageData(maskImg, 0, 0);
+
+  // Kamerabild + Markierungen
+  vctx.drawImage(small, 0, 0, view.width, view.height);
+  const k = view.width / W;
+  vctx.lineWidth = 2; vctx.font = "16px system-ui";
+  objects.forEach((o, i) => {
+    vctx.strokeStyle = vctx.fillStyle = "#0f0";
+    vctx.strokeRect(o.x0 * k, o.y0 * k, (o.x1 - o.x0 + 1) * k, (o.y1 - o.y0 + 1) * k);
+    vctx.fillText(`#${i + 1}`, o.x0 * k, o.y0 * k - 6);
+    vctx.fillStyle = "#f00";
+    vctx.beginPath(); vctx.arc(o.x * k, o.y * k, 5, 0, 7); vctx.fill();
+  });
+
+  document.getElementById("count").textContent = objects.length;
+  document.getElementById("tbl").innerHTML =
+    "<tr><th>#</th><th>x</th><th>y</th><th>Fläche</th></tr>" +
+    objects.map((o, i) => `<tr><td>${i + 1}</td><td>${Math.round(o.x * k)}</td><td>${Math.round(o.y * k)}</td><td>${o.area}</td></tr>`).join("");
+  requestAnimationFrame(frame);
+}
+
+document.getElementById("start").onclick = async () => {
+  const msg = document.getElementById("msg");
+  msg.textContent = "";
+  if (!navigator.mediaDevices) {
+    msg.textContent = "Kamera nur über http://localhost oder https verfügbar, nicht über file://.";
+    return;
+  }
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    await video.play();
+    document.getElementById("start").style.display = "none";
+    requestAnimationFrame(frame);
+  } catch (e) {
+    msg.textContent = "Kamerazugriff fehlgeschlagen: " + e.message;
+  }
+};
+</script>
+</body>
+</html>

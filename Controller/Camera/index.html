@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Tracker</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+  h1 { margin: 0 0 12px; font-size: 1.3rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; }
+  img { max-width: 100%; width: 480px; border-radius: 8px; background: #000; }
+  .panel { background: #1c1c1c; padding: 12px 16px; border-radius: 8px; min-width: 260px; }
+  label { display: block; margin-top: 8px; font-size: .85rem; }
+  input[type=range] { width: 100%; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: .85rem; }
+  td, th { padding: 2px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Grüner Objekt-Tracker</h1>
+<div class="row">
+  <div><div>Kamera</div><img src="/video" alt="Kamera"></div>
+  <div><div>Maske</div><img src="/mask" alt="Maske"></div>
+  <div class="panel">
+    <strong>Einstellungen</strong>
+    <div id="sliders"></div>
+    <p>Gefunden: <b id="count">0</b></p>
+    <table id="tbl"></table>
+  </div>
+</div>
+<script>
+const defs = [
+  ["h_min", "Farbton min", 0, 179],
+  ["h_max", "Farbton max", 0, 179],
+  ["s_min", "Sättigung min", 0, 255],
+  ["v_min", "Helligkeit min", 0, 255],
+  ["min_area", "Mindestgröße (px²)", 0, 10000],
+];
+const box = document.getElementById("sliders");
+const inputs = {};
+for (const [key, name, min, max] of defs) {
+  const l = document.createElement("label");
+  l.innerHTML = `${name}: <span id="v_${key}"></span><br><input type="range" min="${min}" max="${max}">`;
+  const inp = l.querySelector("input");
+  inputs[key] = inp;
+  inp.oninput = () => {
+    document.getElementById("v_" + key).textContent = inp.value;
+    fetch("/settings", { method: "POST", body: JSON.stringify({ [key]: +inp.value }) });
+  };
+  box.appendChild(l);
+}
+let first = true;
+async function poll() {
+  try {
+    const d = await (await fetch("/objects")).json();
+    if (first) {
+      for (const k in inputs) {
+        inputs[k].value = d.settings[k];
+        document.getElementById("v_" + k).textContent = d.settings[k];
+      }
+      first = false;
+    }
+    document.getElementById("count").textContent = d.objects.length;
+    document.getElementById("tbl").innerHTML =
+      "<tr><th>#</th><th>x</th><th>y</th><th>Fläche</th></tr>" +
+      d.objects.map(o => `<tr><td>${o.id}</td><td>${o.x}</td><td>${o.y}</td><td>${o.area}</td></tr>`).join("");
+  } catch (e) {}
+  setTimeout(poll, 200);
+}
+poll();
+</script>
+</body>
+</html>
