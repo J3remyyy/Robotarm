@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robot Studio · Seilzug-Würfel</title>
-<script>if(!/[?&]from=home\b/.test(location.search))location.replace('index.html');</script>
+<title>Robot Studio · Mini-Controller</title>
+<script>if(!/[?&]from=home\b/.test(location.search))location.replace('../index.html');</script>
 <script>(()=>{let t=null;try{t=localStorage.getItem("robot-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
 <style>
   :root { --bg:#f2f2f2; --panel:#fbfbfb; --head:#fafafa; --field:#ffffff; --line:#dbdbdb; --ink:#222222; --muted:#686868; --orange:#ed7e2a; --hint:#f5f5f5ca; --stage:radial-gradient(ellipse at 50% 40%,#ffffff 0,#ededed 80%); }
@@ -74,36 +74,31 @@
     .scene-title { left:16px; top:14px; } .scene-title h2 { font-size:19px; }
     #hint { left:16px; right:16px; bottom:12px; max-width:none; font-size:10px; padding:8px 11px; }
   }
-  .split { display:flex; gap:10px; }
-  .split > * { flex:1; }
-  .kbd { font:10px monospace; border:1px solid var(--line); border-radius:4px; padding:1px 4px; background:var(--field); }
-  #sensors td:nth-child(3) { width:70px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><a class="logo" href="index.html" title="Zur Übersicht" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Seilzug-Würfel / Simulation</div></div></div>
+  <div class="brand"><a class="logo" href="../index.html" title="Zur Übersicht" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Mini-Controller / Simulation</div></div></div>
   <div class="actions">
     <div class="sim-tools" role="group" aria-label="Blöcke in der Simulation"><button id="toggle-props" type="button" aria-pressed="true" title="Blöcke und Ablagen ein- oder ausblenden">Blöcke: ein</button><button id="reset-blocks" type="button" title="Blöcke an ihre Ausgangsposition zurücksetzen">↺<span class="label">Blöcke zurücksetzen</span></button></div>
     <button id="theme" type="button" title="Hell / Dunkel umschalten">◐<span class="label">Hell / Dunkel</span></button>
-    <a class="btn" href="index.html">←<span class="label">Übersicht</span></a>
+    <a class="btn" href="../index.html">←<span class="label">Übersicht</span></a>
   </div>
 </header>
 <div id="wrap">
   <div id="view">
-    <div class="scene-title"><div class="tag">Follower 3× · Seilzug-Sensorik</div><h2>Handschuh im Würfel → Roboterarm</h2></div>
-    <div id="hint"><b>Handschuh bewegen:</b> orangen Punkt ziehen (bewegt sich parallel zum Bildschirm).<br>
-      <span class="kbd">W</span><span class="kbd">S</span> vor/zurück · <span class="kbd">A</span><span class="kbd">D</span> links/rechts · <span class="kbd">R</span><span class="kbd">F</span> hoch/runter · <b>Leertaste halten</b> = Faust (Greifer schließt), loslassen = Hand öffnet.<br>
-      Die Fäden laufen über Encoder in den Würfelecken. Aus den Fadenlängen wird die Position berechnet – der große Arm folgt.<br>Zwei Finger = Blickwinkel · Pinch = Zoom · leere Fläche ziehen = Kamera verschieben.</div>
+    <div class="scene-title"><div class="tag">Follower 3× · Wandmontage</div><h2>Mini-Controller → Roboterarm</h2></div>
+    <div id="hint"><b>Mini-Controller greifen:</b> orange Punkte ziehen.<br>
+      <b>Stangenende</b> = Drehung, Neigung und Auszug · <b>Handgelenk</b> = Neigung · <b>Greifer drehen</b> = schwarzen Punkt (im Dark Mode weiß) um die Achse ziehen · <b>Greifer</b> = auf/zu.<br>
+      Blöcke: zwischen die Backen bringen und schließen – gegriffen, sobald beide Backen anliegen. Leicht öffnen = loslassen. Auf den Ablagen kann man sie abstellen.<br>Zwei Finger = Blickwinkel · Pinch = Zoom · Shift + zwei Finger = verschieben · leere Fläche ziehen = Kamera verschieben.</div>
     <div id="warn" class="toast"></div><div id="grab" class="toast">✓ Box gegriffen</div>
   </div>
   <button id="toggle-controls" type="button" aria-expanded="false" aria-controls="controls" title="Steuerung ausklappen">‹</button>
-  <aside id="controls" aria-label="Steuerung und Messwerte" inert>
+  <aside id="controls" aria-label="Steuerung und Achswerte" inert>
     <section>
       <h3>Variante</h3>
-      <select id="variant"><option value="4">4 Fäden · nur obere Ecken</option><option value="8" selected>8 Fäden · alle Ecken</option></select>
-      <label class="check"><input type="checkbox" id="noise" checked>Sensorrauschen (±4 Encoder-Schritte)</label>
-      <label class="check"><input type="checkbox" id="seeThrough" checked>Wand durchsichtig</label>
+      <select id="variant"><option value="1">Variante 1 · Mini-Greifer</option><option value="2" selected>Variante 2 · Kugel + Mini-Greifer am Boden</option></select>
+      <label class="check"><input type="checkbox" id="seeThrough" checked>Wände durchsichtig</label>
     </section>
     <section>
       <h3>Werte für den echten Arm <small>USB 0–4095</small></h3>
@@ -111,23 +106,17 @@
       <div class="note">Berechnet mit euren Kalibrierwerten.</div>
     </section>
     <section>
-      <h3>Sensoren · Fadenlängen <small>Encoder 4096/U</small></h3>
-      <table id="sensors"></table>
-      <table id="calc" style="margin-top:10px"></table>
-      <div class="note">Aus den gemessenen Längen wird die Position mit Trilateration (kleinste Quadrate) berechnet. Die Abweichung zeigt, wie genau das Ergebnis gegenüber der echten Handposition ist.</div>
-    </section>
-    <section>
-      <h3>Handschuh <small>Regler</small></h3>
-      <label>X · vor / zurück <output id="vX"></output><input id="x" type="range" min="-180" max="180" step="1"></label>
-      <label>Y · links / rechts <output id="vY"></output><input id="y" type="range" min="-180" max="180" step="1"></label>
-      <label>Z · hoch / runter <output id="vZ"></output><input id="z" type="range" min="-180" max="180" step="1"></label>
-      <label>Handneigung (IMU) <output id="vPitch"></output><input id="pitch" type="range" min="-90" max="20" step="1"></label>
-      <label>Hand drehen (IMU → Achse 5) <output id="vRoll"></output><input id="roll" type="range" min="-160" max="160" step="1"></label>
-      <label>Hand offen (Biegesensoren) <output id="vGrip"></output><input id="grip" type="range" min="0" max="100" step="1"></label>
-      <label>Übersetzung Würfel → Arm <output id="vScale"></output><input id="scale" type="range" min="1.5" max="4" step="0.1"></label>
+      <h3>Mini-Controller <small>Regler</small></h3>
+      <label>Drehung <output id="vPan"></output><input id="pan" type="range" min="-90" max="90" step="1"></label>
+      <label>Neigung <output id="vTilt"></output><input id="tilt" type="range" min="-90" max="90" step="1"></label>
+      <label>Auszug <output id="vExt"></output><input id="ext" type="range" min="100" max="250" step="1"></label>
+      <label>Handgelenk <output id="vWrist"></output><input id="wrist" type="range" min="-100" max="100" step="1"></label>
+      <label>Greifer drehen (Achse 5) <output id="vRoll"></output><input id="roll" type="range" min="-160" max="160" step="1"></label>
+      <label>Greifer <output id="vGrip"></output><input id="grip" type="range" min="0" max="100" step="1"></label>
+      <div id="gripBtns" style="display:none"><div class="row"><button id="bClose">Schließen (Leertaste)</button><button id="bOpen">Öffnen (2× Leertaste)</button></div><div class="note">Variante 2: Mit einer Hand die Kugel am Mini-Controller greifen. Mit der anderen am Mini-Greifer am Boden: Leertaste halten = schließen, Leertaste zweimal (beim zweiten Mal halten) = öffnen. Loslassen = er bleibt in der Stellung, in der ihr aufgehört habt. Den schwarzen Punkt (im Dark Mode weiß) am Mini-Greifer ziehen = drehen. Vorher einmal auf die Seite klicken, damit die Tasten ankommen.</div></div>
       <div class="row"><button id="demo">▶ Demo</button><button id="reset">Zurücksetzen</button></div>
     </section>
-    <div class="note">Entwurf: Würfel 450 mm Kantenlänge aus 20-mm-Profilen. In jeder benutzten Ecke sitzt eine Federrolle (Ø 25 mm) mit Magnet-Encoder (z. B. AS5600, 4096 Schritte/Umdrehung ≈ 0,019 mm Faden pro Schritt). Alternativ kleine Motoren mit konstantem Drehmoment – die halten die Fäden straff und könnten später Kraft-Feedback geben. Alle Fäden enden an einer Öse auf dem Handrücken; dieser Punkt wird gemessen. Neigung und Drehung der Hand kommen aus einer IMU im Handschuh, das Schließen aus Biegesensoren in den Fingern. Mit 4 Fäden hält das Gewicht der Hand die Fäden gespannt; mit 8 Fäden ist die Hand in alle Richtungen geführt. Follower wie in Variante 02 (3×, Wandmontage, Gliedlängen 115 / 135 / 165 mm, Servo-Bereiche aus „Roboter Achsen.txt“).</div>
+    <div class="note">Follower wie in eurer Datei (Woche 7), aber 3-mal so groß wie der Mini-Controller: Wandmontage, Basisachse zeigt vom Brett weg, Gliedlängen 115 / 135 / 165 mm, Servo-Bereiche aus „Roboter Achsen.txt“. Der Mini-Controller hängt an derselben Wand. Er ist wie der Follower aufgebaut, nur sitzt zwischen Gelenk 2 und Gelenk 4 eine verschiebbare Stange in 1/3 der Größe des Followers (Auszug 100–245 mm). Die Länge der Hülse und Stange ist ein Entwurf.</div>
   </aside>
 </div>
 
@@ -178,6 +167,30 @@
     }
     lastTurn = turn;
     return turn;
+  }
+
+  // Follower: Ziel für das Handgelenk = Controller-Handgelenk (skaliert), Werkzeugrichtung = Controller-Werkzeug
+  function solve(s, turn, toolW, lift) {
+    var th = s.tilt * RAD, az = -s.pan * RAD;
+    var tw = mul(dirW(th, az), K * s.ext); tw[2] += (lift || 0); var A = toArm(tw);
+    var gt = toArm(toolW);
+    var tr = turn * RAD, r = A[0] * Math.cos(tr) + A[1] * Math.sin(tr), z = A[2];
+    var reach = false; if (r < 0) { r = 0; reach = true; }   // nicht über die Basis hinweg nach oben schwenken (Halbkreis wie Woche 7)
+    var d = Math.hypot(r, z), dmin = Math.abs(L1 - L2) + 5, dmax = L1 + L2;
+    if (d > dmax) { r *= dmax / d; z *= dmax / d; d = dmax; reach = true; }
+    if (d < dmin) { var f = dmin / Math.max(d, 1e-6); r *= f; z *= f; d = dmin; reach = true; }
+    var phi = Math.atan2(z, r);
+    var beta = Math.acos(clamp((d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1));
+    var t0 = phi + Math.atan2(L2 * Math.sin(beta), L1 + L2 * Math.cos(beta));
+    var t2 = t0 - beta;
+    var t3 = Math.atan2(gt[2], gt[0] * Math.cos(tr) + gt[1] * Math.sin(tr));
+    var a = [turn, 90 - t0 * DEG, beta * DEG - 90, (t2 - t3) * DEG], joint = false;
+    for (var i = 0; i < 4; i++) {
+      var c = clamp(a[i], BOUNDS[i][0], BOUNDS[i][1]);
+      if (Math.abs(c - a[i]) > 0.01) joint = true;
+      a[i] = c;
+    }
+    return { a: a, a5: clamp(s.roll, BOUNDS[4][0], BOUNDS[4][1]), reach: reach, joint: joint };
   }
 
   function fk(a) {
@@ -251,6 +264,9 @@
     s.userData.paint('#222222');
     s.scale.set(300 * (sc || 1), 45 * (sc || 1), 1); s.position.copy(T(p)); scene.add(s); labelList.push(s); return s;
   }
+
+  // Wand (reicht bis zum Boden)
+  var ctrlWall = boxAt([-60, CTRL_P[1], -180], [20, 150, 440], BROWN);                                   // Wand Mini-Controller
   boxAt([-60 * SF, FOLLOWER[1], (FLOOR_Z + FOLLOWER[2] + 120) / 2], [20 * SF, 150 * SF, FOLLOWER[2] + 120 - FLOOR_Z], BROWN);   // Wand Follower
 
   // ---------- Follower: genau wie der Arm in robot-control-3d.html (model()), nur 3x so groß ----------
@@ -339,6 +355,23 @@
   function robotSolids(st) { FCAP = []; followerModel(fk(st.a), st.a5, st.grip); var out = FCAP; FCAP = null; return out; }
   function gripFrame(st) { FCAP = []; var g = followerModel(fk(st.a), st.a5, st.grip); FCAP = null; return g; }
   label('Follower (Roboterarm, 3x)', [0, FOLLOWER[1], FOLLOWER[2] + 420], 3);
+
+  // Mini-Controller: gleicher Aufbau wie der Follower, in der Mitte eine verschiebbare Stange
+  var ctrlFoot = boxAt([-32, CTRL_P[1], 0], [36, 65, 82], BLACK);
+  var cBase = cyl(32, 40, DARK); cBase.position.copy(T([-5, CTRL_P[1], 0])); cBase.rotation.x = Math.PI / 2;
+  var cShoulder = cyl(30, 58, BLACK), cShoulderCap = cyl(11, 62, GREY);
+  var cSleeve = segMesh(BLACK, 40), cRod = segMesh(GREY, 20);
+  var cWristJ = cyl(24, 50, BLACK), cWristCap = cyl(9, 54, GREY);
+  var cBody = segMesh(BLACK, 38), cJawFixed = segMesh(BLACK, 8), cJawMove = segMesh(DARK, 8);
+  var BALLM = mat(0xf0f0ea, 0.4), cBall = ball(34, BALLM);
+  // Variante 2: Mini-Greifer am Boden vor dem Mini-Controller
+  var MGX = 230, MGY = CTRL_P[1] - 320, MGZ = FLOOR_Z + 3;   // Mini-Greifer liegt auf dem Boden, näher zur Kamera
+  var WHITEM = mat(0x1c1c1c, 0.45);   // Mini-Greifer: hell = schwarz, dunkel = weiß (siehe applyTheme)
+  var gHinge = cyl(5, 80, BLACK);
+  var gPlateA = new THREE.Mesh(UNIT, WHITEM), gPlateB = new THREE.Mesh(UNIT, WHITEM); scene.add(gPlateA); scene.add(gPlateB);
+  var gLabel = label('Mini-Greifer (Leertaste)', [MGX, MGY, FLOOR_Z + 150]);
+  var gObjs = [gHinge, gPlateA, gPlateB, gLabel];
+  var ctrlLabel = label('Mini-Controller', [0, CTRL_P[1], 120]);
 
   // ---------- Blöcke und Ablagen wie in robot-control-3d.html (Größen x3) ----------
   var IDENT = function () { return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; };
@@ -510,122 +543,107 @@
   placeBoxes();
   function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 
-  // ---------- Follower: Ziel = Greifpunkt zwischen den Backen, Werkzeugrichtung vorgegeben ----------
-  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
-  var GRIP_OFF = 150 * SF;   // Handgelenk -> Mitte zwischen den Backen
-  function solveTip(tip, toolW, roll) {
-    var wrist = add(tip, mul(toolW, -GRIP_OFF)), turn = lastTurn, tr = 0, t3 = 0, gt = toArm(toolW);
-    for (var k = 0; k < 3; k++) {   // Basisdrehung hängt vom Handgelenk ab, das Handgelenk von der Werkzeugrichtung in der Arm-Ebene
-      turn = chooseTurn(toArm(sub(wrist, FOLLOWER))); tr = turn * RAD;
-      t3 = Math.atan2(gt[2], gt[0] * Math.cos(tr) + gt[1] * Math.sin(tr));
-      wrist = add(tip, mul(armDir(t3, tr), -GRIP_OFF));
+  // Handles (orange, ziehbar)
+  var hmat = function () { return new THREE.MeshBasicMaterial({ color: 0xe8742a, transparent: true, opacity: 0.55, depthTest: false }); };
+  var H = {
+    tip: new THREE.Mesh(new THREE.SphereGeometry(26, 20, 14), hmat()),
+    wrist: new THREE.Mesh(new THREE.SphereGeometry(20, 20, 14), hmat()),
+    grip: new THREE.Mesh(new THREE.SphereGeometry(17, 20, 14), hmat()),
+    roll: new THREE.Mesh(new THREE.SphereGeometry(18, 20, 14), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.9, depthTest: false }))   // schwarz: Greifer drehen
+  };
+  Object.keys(H).forEach(function (k) { H[k].userData.id = k; H[k].renderOrder = 10; scene.add(H[k]); });
+  var HRAY = Object.keys(H).map(function (k) { return H[k]; });
+
+  // ---------- Zustand ----------
+  var DEFAULT = { pan: 0, tilt: 8, ext: 170, wrist: 0, roll: 0, grip: 40 };
+  var variant = 2;   // Variante 2 ist beim Öffnen ausgewählt
+  var s = Object.assign({}, DEFAULT);
+  var ids = ['pan', 'tilt', 'ext', 'wrist', 'roll', 'grip'];
+  var el = {}; ids.forEach(function (i) { el[i] = document.getElementById(i); });
+  var warn = document.getElementById('warn');
+  var axesTable = document.getElementById('axes');
+  var ctl = {}, lastTcp = [400, FOLLOWER[1], 0];
+
+  function render() {
+    var az = -s.pan * RAD, th = s.tilt * RAD;
+    var P = CTRL_P, dr = dirW(th, az), Ac = toArm(dr);
+    var tcDeg = chooseTurn(Ac), tc = tcDeg * RAD;
+    var t0c = Math.atan2(Ac[2], Ac[0] * Math.cos(tc) + Ac[1] * Math.sin(tc));
+    // Boden: Spitze des Mini-Controllers darf nicht in den Boden
+    var LT = variant === 1 ? TOOL : 90, ctrlFloor = false;
+    function lowZ(wr, ex) { return P[2] + dr[2] * ex + armDir(t0c - wr * RAD, tc)[2] * LT; }
+    if (lowZ(s.wrist, s.ext) < FLOOR_Z) {
+      ctrlFloor = true;
+      var e0 = s.ext;
+      while (lowZ(s.wrist, s.ext) < FLOOR_Z && s.ext > 100) s.ext -= 1;
+      if (lowZ(s.wrist, s.ext) < FLOOR_Z) {
+        s.ext = e0; var bw = null;
+        for (var kk = 1; kk <= 200 && bw === null; kk++) {
+          [1, -1].forEach(function (sg) { var w = s.wrist + sg * kk; if (bw === null && w >= -100 && w <= 100 && lowZ(w, s.ext) >= FLOOR_Z) bw = w; });
+        }
+        if (bw !== null) s.wrist = bw;
+      }
     }
-    var A = toArm(sub(wrist, FOLLOWER));
-    var r = A[0] * Math.cos(tr) + A[1] * Math.sin(tr), z = A[2];
-    var reach = false; if (r < 0) { r = 0; reach = true; }
-    var d = Math.hypot(r, z), dmin = Math.abs(L1 - L2) + 5, dmax = L1 + L2;
-    if (d > dmax) { r *= dmax / d; z *= dmax / d; d = dmax; reach = true; }
-    if (d < dmin) { var f = dmin / Math.max(d, 1e-6); r *= f; z *= f; d = dmin; reach = true; }
-    var phi = Math.atan2(z, r);
-    var beta = Math.acos(clamp((d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1));
-    var t0 = phi + Math.atan2(L2 * Math.sin(beta), L1 + L2 * Math.cos(beta));
-    var t2 = t0 - beta;
-    var a = [turn, 90 - t0 * DEG, beta * DEG - 90, (t2 - t3) * DEG], joint = false;
-    for (var i = 0; i < 4; i++) {
-      var c = clamp(a[i], BOUNDS[i][0], BOUNDS[i][1]);
-      if (Math.abs(c - a[i]) > 0.01) joint = true;
-      a[i] = c;
+    var tTool = t0c - s.wrist * RAD;
+    var dt = armDir(tTool, tc), nu = armNu(tTool, tc), nC = [0, -Math.cos(tc), Math.sin(tc)];
+    var W = add(P, mul(dr, s.ext)), tail = add(P, mul(dr, Math.max(s.ext - ROD, 20)));
+    cylAt(cShoulder, P, nC); cylAt(cShoulderCap, P, nC);
+    seg(cSleeve, P, add(P, mul(dr, SLEEVE)));
+    seg(cRod, tail, W);
+    cylAt(cWristJ, W, nC); cylAt(cWristCap, W, nC);
+    var tb = variant === 1 ? TBODY : 44;
+    var Bj = add(W, mul(dt, tb));
+    seg(cBody, W, Bj);
+    var r5 = clamp(s.roll, BOUNDS[4][0], BOUNDS[4][1]) * RAD;
+    var jnu = add(mul(nu, Math.cos(r5)), mul(nC, Math.sin(r5))), jn = add(mul(nC, Math.cos(r5)), mul(nu, -Math.sin(r5)));
+    var op = s.grip / 100 * 60 * RAD, gp = Bj, gTip = Bj, tipPos = W, wristPos = add(W, mul(dt, tb * 0.5)), rollPos, mg = [MGX, MGY, MGZ];
+    cJawFixed.visible = cJawMove.visible = (variant === 1);
+    cBall.visible = (variant === 2);
+    gObjs.forEach(function (o) { o.visible = (variant === 2); });
+    H.grip.visible = (variant === 1);
+    if (variant === 1) {
+      seg(cJawFixed, add(Bj, mul(jnu, -12)), add(W, add(mul(dt, TOOL), mul(jnu, -12))));
+      var mdirC = add(mul(dt, Math.cos(op)), mul(jnu, Math.sin(op))), mAc = add(Bj, mul(jnu, 12));
+      gTip = add(mAc, mul(mdirC, TOOL - TBODY));
+      seg(cJawMove, mAc, gTip);
+      rollPos = add(Bj, mul(jnu, 38));
+    } else {
+      var ballC = add(Bj, mul(dt, 34));
+      cBall.position.copy(T(ballC)); tipPos = ballC; wristPos = add(W, mul(dt, 20));
+      var hh = [Math.cos(r5), Math.sin(r5), 0], perp = [-hh[1], hh[0], 0];
+      var alpha = s.grip / 100 * 90 * RAD;                     // Öffnungswinkel zwischen den Hälften
+      cylAt(gHinge, mg, hh);
+      var dA = perp, dB = add(mul(perp, Math.cos(alpha)), [0, 0, Math.sin(alpha)]);
+      plate(gPlateA, mg, add(mg, mul(dA, 95)), hh, 70, 5);                      // liegt auf dem Boden
+      plate(gPlateB, add(mg, [0, 0, 5]), add(add(mg, [0, 0, 5]), mul(dB, 95)), hh, 70, 5);   // klappt nach oben
+      rollPos = add(mg, mul(hh, 62));
     }
-    return { a: a, a5: clamp(roll, BOUNDS[4][0], BOUNDS[4][1]), reach: reach, joint: joint };
-  }
+    H.tip.position.copy(T(tipPos));
+    H.wrist.position.copy(T(wristPos));
+    H.grip.position.copy(T(gTip));
+    H.roll.position.copy(T(rollPos));
+    ctl = { P: P, W: W, Bj: Bj, gp: gp, mg: mg, dt: dt, nuBase: nu, nu: jnu, jn: jn, az: az, tc: tc, n: nC, t0c: t0c };
 
-  // ---------- Seilzug-Würfel ----------
-  var E = 450, HALF = E / 2, CUBE_C = [350, CTRL_P[1], FLOOR_Z + E / 2], ANCHOR_IN = 52, MOVE = 180;
-  var FRAME = mat(0xb9b9b9, 0.45), GLOVE = mat(0x4a4a4a, 0.85), GLOVE_L = mat(0x5e5e5e, 0.85), CUFF = mat(0x2c2c2c, 0.7), EYE = mat(0xed7e2a, 0.4);
-  var CORNERS = [];
-  [1, -1].forEach(function (sz) { [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { CORNERS.push([sx, sy, sz]); }); }); });   // 0–3 oben, 4–7 unten
-  function cpt(c, k) { return add(CUBE_C, mul(c, k)); }
-  var ANCHORS = CORNERS.map(function (c) { return cpt(c, HALF - ANCHOR_IN); });
-  var cubeObjs = [];
-  CORNERS.forEach(function (a, i) { CORNERS.forEach(function (b, j) {
-    if (j <= i) return;
-    var diff = 0; for (var k = 0; k < 3; k++) if (a[k] !== b[k]) diff++;
-    if (diff === 1) { var m = segMesh(FRAME, 20); seg(m, cpt(a, HALF), cpt(b, HALF)); cubeObjs.push(m); }
-  }); });
-  var cornerMods = CORNERS.map(function (c, i) {
-    var box = boxAt(cpt(c, HALF - 28), [44, 44, 44], DARK), roll = ball(9, GREY);
-    roll.position.copy(T(ANCHORS[i])); cubeObjs.push(box, roll);
-    return [box, roll];
-  });
-  var cubeLabel = label('Seilzug-Würfel', add(CUBE_C, [0, 0, HALF + 70]));
-  cubeObjs.push(cubeLabel);
-  var axLabels = [label('X', cpt([1, 0, -1], HALF + 40), 0.5), label('Y', cpt([0, 1, -1], HALF + 40), 0.5), label('Z', cpt([-1, -1, 0], HALF + 40), 0.5)];
-  cubeObjs = cubeObjs.concat(axLabels);
-
-  // Fäden: Linien von den Encodern zur Öse auf dem Handrücken
-  var strMat = new THREE.LineBasicMaterial({ color: 0xed7e2a });
-  var strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(8 * 6), 3));
-  var strings = new THREE.LineSegments(strGeo, strMat); scene.add(strings); cubeObjs.push(strings);
-
-  // Handschuh: Handfläche, Manschette, vier Finger mit drei Gliedern, Daumen
-  var gPalm = new THREE.Mesh(UNIT, GLOVE); scene.add(gPalm);
-  var gCuff = cyl(36, 46, CUFF), gEye = ball(11, EYE);
-  var FING = [[-31, [40, 26, 20]], [-10.5, [46, 30, 22]], [10.5, [44, 28, 21]], [31, [36, 22, 18]]];
-  var gFingers = FING.map(function () { return [segMesh(GLOVE_L, 17), segMesh(GLOVE_L, 16), segMesh(GLOVE_L, 15)]; });
-  var gThumb = [segMesh(GLOVE_L, 20), segMesh(GLOVE_L, 18)];
-  var gloveObjs =[gPalm, gCuff, gEye, gThumb[0], gThumb[1]].concat(gFingers[0], gFingers[1], gFingers[2], gFingers[3]);
-
-  function gloveFrame(st) {   // n = Handfläche zeigt in Greifrichtung, f = Finger, s = seitlich
-    var p = st.pitch * RAD, n = [Math.cos(p), 0, Math.sin(p)], f0 = [-Math.sin(p), 0, Math.cos(p)];
-    var r = st.roll * RAD, s0 = cross3(n, f0);
-    var f = add(mul(f0, Math.cos(r)), mul(s0, Math.sin(r)));
-    return { n: n, f: f, s: cross3(n, f) };
-  }
-  function placeGlove(M, st) {
-    var g = gloveFrame(st), n = g.n, f = g.f, sd = g.s;
-    var Wc = add(M, mul(n, 24));                        // Öse sitzt 24 mm über der Handgelenkmitte (Handrücken)
-    gEye.position.copy(T(M));
-    cylAt(gCuff, add(Wc, mul(f, -10)), f);
-    plate(gPalm, add(Wc, mul(f, 10)), add(Wc, mul(f, 100)), sd, 84, 28);
-    var curl = (1 - st.grip / 100) * 72 * RAD + 6 * RAD;
-    FING.forEach(function (fd, i) {
-      var q = add(add(Wc, mul(f, 100)), mul(sd, fd[0])), th = 0;
-      fd[1].forEach(function (len, j) {
-        th += curl; var dir = add(mul(f, Math.cos(th)), mul(n, Math.sin(th)));
-        var q2 = add(q, mul(dir, len)); seg(gFingers[i][j], q, q2); q = q2;
-      });
-    });
-    var sw = (52 - (1 - st.grip / 100) * 30) * RAD, tc = (1 - st.grip / 100) * 50 * RAD + 15 * RAD;
-    var tq = add(add(add(Wc, mul(f, 32)), mul(sd, -40)), mul(n, 8)), tb = add(mul(f, Math.cos(sw)), mul(sd, -Math.sin(sw)));
-    var d1 = unit(add(mul(tb, Math.cos(tc * 0.5)), mul(n, Math.sin(tc * 0.5)))), q1 = add(tq, mul(d1, 40));
-    var d2 = unit(add(mul(add(mul(f, Math.cos(sw * 0.4)), mul(sd, -Math.sin(sw * 0.4))), Math.cos(tc)), mul(n, Math.sin(tc))));
-    seg(gThumb[0], tq, q1); seg(gThumb[1], q1, add(q1, mul(d2, 32)));
-  }
-
-  // Handle (orange, ziehbar)
-  var H = { glove: new THREE.Mesh(new THREE.SphereGeometry(30, 20, 14), new THREE.MeshBasicMaterial({ color: 0xe8742a, transparent: true, opacity: 0.55, depthTest: false })) };
-  H.glove.userData.id = 'glove'; H.glove.renderOrder = 10; scene.add(H.glove);
-  var HRAY = [H.glove];
-  function ctrlObjects() { return cubeObjs.concat(gloveObjs, HRAY); }
-
-  // Trilateration: Position aus Fadenlängen (Gauss-Newton, kleinste Quadrate)
-  function solve3(M, b) {
-    var det = function (m) { return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); };
-    var D0 = det(M); if (Math.abs(D0) < 1e-9) return [0, 0, 0];
-    return [0, 1, 2].map(function (c) { var m = M.map(function (row, r) { return row.map(function (v, k) { return k === c ? b[r] : v; }); }); return det(m) / D0; });
-  }
-  function trilaterate(anc, L, guess) {
-    var p = guess.slice();
-    for (var it = 0; it < 10; it++) {
-      var A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
-      anc.forEach(function (c, i) {
-        var d = sub(p, c), n = Math.hypot(d[0], d[1], d[2]) || 1, j = [d[0] / n, d[1] / n, d[2] / n], r = n - L[i];
-        for (var u = 0; u < 3; u++) { b[u] += j[u] * r; for (var v = 0; v < 3; v++) A[u][v] += j[u] * j[v]; }
-      });
-      var dx = solve3(A, b); p = sub(p, dx);
-      if (Math.hypot(dx[0], dx[1], dx[2]) < 1e-4) break;
+    var sol = solve(s, tcDeg, dt, 0), F = fk(sol.a), p = F.pts, lift = 0, floorHit = false;
+    // Boden: der Arm taucht nicht ein, er bleibt auf dem Boden stehen
+    for (var it = 0; it < 12; it++) {
+      var tipP = add(p[2], mul(F.d[2], L3)), low = Math.min(p[2][2], tipP[2], p[1][2] + 20) - FLOOR_Z;
+      if (low >= -0.05) break;
+      lift -= low; floorHit = true;
+      sol = solve(s, tcDeg, dt, lift); F = fk(sol.a); p = F.pts;
     }
-    return p;
+    // Ziel für den Follower: er fährt im Loop mit Gelenkgeschwindigkeiten wie in der 3D-Steuerung hinterher
+    fTarget = { a: sol.a.slice(), a5: sol.a5, grip: s.grip };
+    fFlags = { ctrlFloor: ctrlFloor, floorHit: floorHit, reach: sol.reach, joint: sol.joint };
+    followerFrame(0);
+
+    ids.forEach(function (k) { if (document.activeElement !== el[k]) el[k].value = s[k]; });
+    document.getElementById('vPan').textContent = Math.round(s.pan) + '°';
+    document.getElementById('vTilt').textContent = Math.round(s.tilt) + '°';
+    document.getElementById('vExt').textContent = Math.round(s.ext) + ' mm';
+    document.getElementById('vWrist').textContent = Math.round(s.wrist) + '°';
+    document.getElementById('vRoll').textContent = Math.round(s.roll) + '°';
+    document.getElementById('vGrip').textContent = Math.round(s.grip) + ' %';
   }
 
   // ---------- Follower nachfahren (Latenz wie in robot-control-3d.html) ----------
@@ -656,9 +674,9 @@
     placeBoxes();
 
     var msgs = [];
-    if (fFlags.ctrlFloor) msgs.push('Handschuh am Rand des Würfels');
+    if (fFlags.ctrlFloor) msgs.push('Mini-Controller: Boden erreicht');
     if (fFlags.floorHit) msgs.push('Boden erreicht – der Arm kann nicht weiter nach unten');
-    if (fFlags.reach) msgs.push('Position außerhalb der Reichweite des Arms');
+    if (fFlags.reach) msgs.push('Auszug außerhalb der Reichweite des Arms');
     if (fFlags.joint) msgs.push('Gelenkgrenze erreicht');
     var hit = false;
     for (var q = 1; q < 4; q++) { var onWall = Math.abs(p[q][1] - FOLLOWER[1]) < 75 * SF + 10;
@@ -676,91 +694,31 @@
     if (html !== lastTable) { lastTable = html; axesTable.innerHTML = html; }
   }
 
-  // ---------- Zustand ----------
-  // Handschuh-Position im Würfel (mm, relativ zur Würfelmitte; X vom Brett weg, Y links, Z hoch)
-  var DEFAULT = { x: 0, y: 0, z: 40, pitch: -90, roll: 0, grip: 70, scale: 2.6 };
-  var s = Object.assign({}, DEFAULT), openGrip = DEFAULT.grip, nStrings = 8, noiseOn = true;
-  var WORK_C = [470, FOLLOWER[1], FLOOR_Z + 520];   // Würfelmitte entspricht diesem Punkt beim Follower
-  var MM_PER_TICK = Math.PI * 25 / 4096;
-  var ids = ['x', 'y', 'z', 'pitch', 'roll', 'grip', 'scale'];
-  var el = {}; ids.forEach(function (i) { el[i] = document.getElementById(i); });
-  var warn = document.getElementById('warn');
-  var axesTable = document.getElementById('axes'), sensTable = document.getElementById('sensors'), calcTable = document.getElementById('calc');
-  var lastTcp = [400, FOLLOWER[1], 0], meas = null, lastSens = '', edge = false;
-  var FNAMES = ['oben hinten rechts', 'oben hinten links', 'oben vorne rechts', 'oben vorne links', 'unten hinten rechts', 'unten hinten links', 'unten vorne rechts', 'unten vorne links'];
+  ids.forEach(function (k) { el[k].addEventListener('input', function () { stopDemo(); s[k] = parseFloat(el[k].value); render(); }); });
+  document.getElementById('reset').addEventListener('click', function () { stopDemo(); Object.assign(s, DEFAULT); if (variant === 2) s.grip = 50; lastTurn = 0; fstate = null; resetBoxes(); render(); });
 
-  function syncUI() {
-    ids.forEach(function (k) { if (document.activeElement !== el[k]) el[k].value = s[k]; });
-    document.getElementById('vX').textContent = Math.round(s.x) + ' mm';
-    document.getElementById('vY').textContent = Math.round(s.y) + ' mm';
-    document.getElementById('vZ').textContent = Math.round(s.z) + ' mm';
-    document.getElementById('vPitch').textContent = Math.round(s.pitch) + '°';
-    document.getElementById('vRoll').textContent = Math.round(s.roll) + '°';
-    document.getElementById('vGrip').textContent = Math.round(s.grip) + ' %';
-    document.getElementById('vScale').textContent = s.scale.toFixed(1) + '×';
-  }
-  function clampGlove() {
-    edge = Math.abs(s.x) > MOVE - 0.5 || Math.abs(s.y) > MOVE - 0.5 || Math.abs(s.z) > MOVE - 0.5;
-    s.x = clamp(s.x, -MOVE, MOVE); s.y = clamp(s.y, -MOVE, MOVE); s.z = clamp(s.z, -MOVE, MOVE);
-  }
-  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * 1.41; }
-
-  // Ein Messschritt: echte Hand -> Fadenlängen (Encoder) -> berechnete Position -> Ziel für den Follower
-  function sense() {
-    var M = add(CUBE_C, [s.x, s.y, s.z]);
-    placeGlove(M, s);
-    H.glove.position.copy(T(M));
-    var used = ANCHORS.slice(0, nStrings), pos = strGeo.attributes.position.array;
-    for (var i = 0; i < 8; i++) {
-      var a = i < nStrings ? ANCHORS[i] : M;
-      pos.set([].concat(T(a).toArray(), T(M).toArray()), i * 6);
-    }
-    strGeo.attributes.position.needsUpdate = true; strGeo.computeBoundingSphere();
-    cornerMods.forEach(function (m, i) { m[0].visible = m[1].visible = i < nStrings; });
-    var ticks = used.map(function (c) { var d = sub(M, c); return Math.round(Math.hypot(d[0], d[1], d[2]) / MM_PER_TICK + (noiseOn ? gauss() * 4 : 0)); });
-    var L = ticks.map(function (t) { return t * MM_PER_TICK; });
-    var est = trilaterate(used, L, meas ? add(CUBE_C, meas) : add(CUBE_C, [0, 0, -40]));
-    meas = sub(est, CUBE_C);
-    var err = Math.hypot(meas[0] - s.x, meas[1] - s.y, meas[2] - s.z);
-    var html = '';
-    ticks.forEach(function (t, i) { html += '<tr><td>' + (i + 1) + ' · ' + FNAMES[i] + '</td><td>' + (L[i]).toFixed(1) + ' mm</td><td>' + t + '</td></tr>'; });
-    var ch = '<tr><td>Berechnet X / Y / Z</td><td>' + meas.map(function (v) { return v.toFixed(1); }).join(' / ') + '</td><td>mm</td></tr>' +
-             '<tr><td>Abweichung</td><td>' + err.toFixed(2) + '</td><td>mm</td></tr>';
-    if (html + ch !== lastSens) { lastSens = html + ch; sensTable.innerHTML = html; calcTable.innerHTML = ch; }
-
-    // Ziel für den Follower: berechnete Position x Übersetzung, Werkzeug zeigt in Richtung der Handfläche
-    var tip = add(WORK_C, mul(meas, s.scale)), toolW = gloveFrame(s).n;
-    tip[0] = Math.max(tip[0], 60);
-    var sol = solveTip(tip, toolW, s.roll), F = fk(sol.a), p = F.pts, lift = 0, floorHit = false;
-    for (var it = 0; it < 12; it++) {   // Boden: Arm bleibt auf dem Boden stehen
-      var tipP = add(p[2], mul(F.d[2], L3)), low = Math.min(p[2][2], tipP[2], p[1][2] + 20) - FLOOR_Z;
-      if (low >= -0.05) break;
-      lift -= low; floorHit = true;
-      sol = solveTip(add(tip, [0, 0, lift]), toolW, s.roll); F = fk(sol.a); p = F.pts;
-    }
-    fTarget = { a: sol.a.slice(), a5: sol.a5, grip: s.grip };
-    fFlags = { ctrlFloor: edge, floorHit: floorHit, reach: sol.reach, joint: sol.joint };
-  }
-
-  ids.forEach(function (k) { el[k].addEventListener('input', function () {
-    stopDemo(); s[k] = parseFloat(el[k].value); if (k === 'grip') openGrip = s.grip; clampGlove(); syncUI();
-  }); });
-  document.getElementById('reset').addEventListener('click', function () { stopDemo(); Object.assign(s, DEFAULT); openGrip = s.grip; lastTurn = 0; fstate = null; meas = null; resetBoxes(); syncUI(); });
   document.getElementById('seeThrough').addEventListener('change', function (e) { BROWN.opacity = e.target.checked ? 0.45 : 1; BROWN.depthWrite = !e.target.checked; BROWN.needsUpdate = true; });
-  document.getElementById('noise').addEventListener('change', function (e) { noiseOn = e.target.checked; });
-  document.getElementById('variant').addEventListener('change', function (e) { nStrings = parseInt(e.target.value, 10); meas = null; });
-
-  // Tastatur: WASD/RF bewegen, Leertaste = Faust
-  var keys = {}, fist = false;
-  var MOVE_KEYS = { KeyW: [1, 0, 0], KeyS: [-1, 0, 0], KeyA: [0, 1, 0], KeyD: [0, -1, 0], KeyR: [0, 0, 1], KeyF: [0, 0, -1] };
-  function typing(e) { var tg = e.target && e.target.tagName; return tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || tg === 'BUTTON'; }
-  document.addEventListener('keydown', function (e) {
-    if (typing(e)) return;
-    if (e.code === 'Space') { e.preventDefault(); fist = true; stopDemo(); }
-    else if (MOVE_KEYS[e.code]) { keys[e.code] = true; stopDemo(); }
+  var key = { mode: null, lastUp: -1000 };
+  var gripBtns = document.getElementById('gripBtns');
+  document.getElementById('variant').addEventListener('change', function (e) {
+    variant = parseInt(e.target.value, 10); key.mode = null;
+    if (variant === 2) s.grip = 50;
+    el.grip.disabled = (variant === 2); gripBtns.style.display = variant === 2 ? 'block' : 'none';
+    render();
   });
-  document.addEventListener('keyup', function (e) { if (e.code === 'Space') fist = false; delete keys[e.code]; });
-  window.addEventListener('blur', function () { fist = false; keys = {}; });
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' || variant !== 2) return;
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || tg === 'BUTTON') return;
+    e.preventDefault(); if (e.repeat) return;
+    key.mode = (performance.now() - key.lastUp < 350) ? 'open' : 'close';
+  });
+  document.addEventListener('keyup', function (e) { if (e.code === 'Space') { key.mode = null; key.lastUp = performance.now(); } });
+  window.addEventListener('blur', function () { key.mode = null; });
+  [['bClose', 'close'], ['bOpen', 'open']].forEach(function (p) {
+    var b = document.getElementById(p[0]);
+    b.addEventListener('pointerdown', function () { key.mode = p[1]; });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { if (key.mode === p[1]) key.mode = null; }); });
+  });
   var lastNow = 0;
 
   var demoOn = false, t0 = 0, dbtn = document.getElementById('demo');
@@ -768,7 +726,7 @@
   dbtn.addEventListener('click', function () { if (demoOn) { stopDemo(); return; } demoOn = true; t0 = performance.now(); dbtn.textContent = '■ Stopp'; });
 
   // ---------- Kamera ----------
-  var cam = { theta: 1.3, phi: 1.15, r: 3400, target: new THREE.Vector3(-380, 40, -150) };
+  var cam = { theta: 1.3, phi: 1.15, r: 3300, target: new THREE.Vector3(-380, 60, -150) };
   function placeCamera() {
     camera.position.set(
       cam.target.x + cam.r * Math.sin(cam.phi) * Math.sin(cam.theta),
@@ -785,25 +743,57 @@
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera);
   }
-  function pick(e) { setRay(e); var h = ray.intersectObjects(HRAY, false); return h.length ? h[0].object.userData.id : null; }
+  function pick(e) { setRay(e); var h = ray.intersectObjects(HRAY.filter(function (o) { return o.visible; }), false); return h.length ? h[0].object.userData.id : null; }
   function hitPlane(plane) { var v = new THREE.Vector3(); return ray.ray.intersectPlane(plane, v) ? v : null; }
+  function wrapDeg(a) { while (a > 180) a -= 360; while (a < -180) a += 360; return a; }
 
   canvas.addEventListener('pointerdown', function (e) {
     canvas.setPointerCapture(e.pointerId);
-    if (pick(e)) {
+    var id = pick(e);
+    if (id) {
       stopDemo();
-      var nrm = new THREE.Vector3(); camera.getWorldDirection(nrm);
-      var Mp = T(add(CUBE_C, [s.x, s.y, s.z])), cp = new THREE.Plane().setFromNormalAndCoplanarPoint(nrm, Mp);
-      var h0 = hitPlane(cp);
-      drag = { plane: cp, off: h0 ? Mp.clone().sub(h0) : new THREE.Vector3() };
+      var cp, off = null;
+      if (id === 'tip') {
+        var nrm = new THREE.Vector3(); camera.getWorldDirection(nrm);
+        cp = new THREE.Plane().setFromNormalAndCoplanarPoint(nrm, T(ctl.W));
+        var h0 = hitPlane(cp); off = h0 ? T(ctl.W).sub(h0) : new THREE.Vector3();
+      } else {
+        var nn = id === 'grip' ? ctl.jn : id === 'roll' ? ctl.dt : ctl.n, pp = id === 'roll' ? ctl.Bj : ctl.W;
+        if (id === 'roll' && variant === 2) { nn = [0, 0, 1]; pp = ctl.mg; }
+        cp = new THREE.Plane().setFromNormalAndCoplanarPoint(T(nn).sub(T([0, 0, 0])).normalize(), T(pp));
+      }
+      drag = { id: id, plane: cp, off: off };
     } else { orbit = { x: e.clientX, y: e.clientY }; }
   });
   canvas.addEventListener('pointermove', function (e) {
     if (drag) {
       setRay(e);
       var h = hitPlane(drag.plane); if (!h) return;
-      var w = sub(D(h.add(drag.off)), CUBE_C);
-      s.x = w[0]; s.y = w[1]; s.z = w[2]; clampGlove(); syncUI(); return;
+      if (drag.id === 'tip') {
+        var Td = D(h.add(drag.off)), v = [Td[0] - ctl.P[0], Td[1] - ctl.P[1], Td[2] - ctl.P[2]];
+        var len = Math.hypot(v[0], v[1], v[2]); if (len < 1) return;
+        s.pan = clamp(-Math.atan2(v[1], v[0]) * DEG, -90, 90);
+        s.tilt = clamp(Math.asin(clamp(v[2] / len, -1, 1)) * DEG, -90, 90);
+        s.ext = clamp(len, 100, 245);
+      } else {
+        var hd = D(h);
+        if (drag.id === 'wrist') {
+          var dA = toArm([hd[0] - ctl.W[0], hd[1] - ctl.W[1], hd[2] - ctl.W[2]]);
+          var tt = Math.atan2(dA[2], dA[0] * Math.cos(ctl.tc) + dA[1] * Math.sin(ctl.tc));
+          s.wrist = clamp(wrapDeg((ctl.t0c - tt) * DEG), -100, 100);
+        } else if (drag.id === 'roll') {
+          if (variant === 2) {
+            s.roll = clamp(wrapDeg(Math.atan2(hd[1] - ctl.mg[1], hd[0] - ctl.mg[0]) * DEG), -160, 160);
+          } else {
+            var v5 = [hd[0] - ctl.Bj[0], hd[1] - ctl.Bj[1], hd[2] - ctl.Bj[2]];
+            s.roll = clamp(Math.atan2(dot(v5, ctl.n), dot(v5, ctl.nuBase)) * DEG, -160, 160);
+          }
+        } else {
+          var q = [hd[0] - ctl.gp[0], hd[1] - ctl.gp[1], hd[2] - ctl.gp[2]];
+          s.grip = clamp(Math.atan2(dot(q, ctl.nu), Math.max(dot(q, ctl.dt), 1)) * DEG / 60 * 100, 0, 100);
+        }
+      }
+      render(); return;
     }
     if (orbit) {
       var kp = 2 * Math.tan(camera.fov * RAD / 2) * cam.r / canvas.clientHeight;
@@ -818,13 +808,13 @@
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
-    if (e.ctrlKey) {
+    if (e.ctrlKey) {                       // Pinch auf dem Touchpad = Zoom
       cam.r = clamp(cam.r * (1 + e.deltaY * 0.01), 400, 9000);
-    } else if (e.shiftKey) {
+    } else if (e.shiftKey) {               // Shift + zwei Finger = Ansicht verschieben
       var k = cam.r * 0.0012, sx = Math.cos(cam.theta), sz = -Math.sin(cam.theta);
       cam.target.x += (e.deltaX * sx) * k * -1; cam.target.z += (e.deltaX * sz) * k * -1;
       cam.target.y += e.deltaY * k;
-    } else {
+    } else {                               // Zwei Finger = Blickwinkel ändern
       cam.theta += e.deltaX * 0.006;
       cam.phi = clamp(cam.phi + e.deltaY * 0.006, 0.15, 1.5);
     }
@@ -876,6 +866,7 @@
   var sideCam = new THREE.PerspectiveCamera(50, 1, 20, 20000);
   var SIDE_FIXED = { focus: [140 * SF, FOLLOWER[1], FOLLOWER[2] - 120 * SF], elevation: 0.12, distance: 720 * SF };
   var sideV = { focus: SIDE_FIXED.focus.slice(), distance: SIDE_FIXED.distance, elevation: SIDE_FIXED.elevation }, sideZoom = 0, sideLastZ = null;
+  function ctrlObjects() { return [ctrlWall, ctrlFoot, ctrlLabel, cBase, cShoulder, cShoulderCap, cSleeve, cRod, cWristJ, cWristCap, cBody, cJawFixed, cJawMove, cBall].concat(gObjs, HRAY); }
   function drawSideInset() {
     var W = host.clientWidth, Hh = host.clientHeight, sz = insetSize(), top = INSET_T + sz + INSET_GAP;
     sideEl.style.width = sideEl.style.height = sz + 'px'; sideEl.style.top = top + 'px';
@@ -919,56 +910,54 @@
 
   function loop(now) {
     var dts = Math.min((now - lastNow) / 1000, 0.05); lastNow = now;
-    var changed = false;
-    // Tastatur bewegen (200 mm/s im Würfel)
-    Object.keys(keys).forEach(function (k) { var v = MOVE_KEYS[k]; s.x += v[0] * 200 * dts; s.y += v[1] * 200 * dts; s.z += v[2] * 200 * dts; changed = true; });
-    if (changed) clampGlove();
-    // Biegesensoren: Faust = schließen, loslassen = Hand öffnet sich wieder
-    var tg = fist ? 0 : openGrip, rate = 170 * dts;
-    if (Math.abs(s.grip - tg) > 0.01 && !demoOn) { s.grip += clamp(tg - s.grip, -rate, rate); changed = true; }
+    if (boxGravity(dts)) placeBoxes();
+    followerFrame(dts);
+    if (variant === 2) {
+      var tgt = key.mode === 'close' ? 0 : key.mode === 'open' ? 100 : s.grip, rate = 170 * dts;
+      if (key.mode && Math.abs(s.grip - tgt) > 0.01) { s.grip = s.grip + clamp(tgt - s.grip, -rate, rate); render(); }
+    }
     if (demoOn) {
       var t = (now - t0) / 1000;
-      s.x = 110 * Math.sin(t * 0.6); s.y = 140 * Math.sin(t * 0.45 + 0.6); s.z = 20 + 120 * Math.sin(t * 0.8 + 1.2);
-      s.pitch = -65 + 25 * Math.sin(t * 0.5); s.roll = 70 * Math.sin(t * 0.7); s.grip = 50 + 50 * Math.sin(t * 1.4);
-      clampGlove(); changed = true;
+      s.pan = 30 * Math.sin(t * 0.7); s.tilt = 15 + 25 * Math.sin(t * 0.9 + 1);
+      s.ext = 170 + 55 * Math.sin(t * 1.1); s.wrist = 10 + 40 * Math.sin(t * 1.3); s.roll = 60 * Math.sin(t * 0.8); if (variant === 1) s.grip = 50 + 50 * Math.sin(t * 1.7);
+      render();
     }
-    if (changed) syncUI();
-    if (boxGravity(dts)) placeBoxes();
-    sense();
-    followerFrame(dts);
-    H.glove.material.opacity = drag ? 0.9 : 0.55;
+    H.tip.material.opacity = H.wrist.material.opacity = H.grip.material.opacity = 0.55; H.roll.material.opacity = 0.9;
+    if (drag) H[drag.id].material.opacity = drag.id === 'roll' ? 1 : 0.9;
     placeCamera(); applyGhost(rearTransparency()); renderer.render(scene, camera); drawInset(); drawSideInset();
     requestAnimationFrame(loop);
   }
-  // ---------- Hell / Dunkel ----------
+  // ---------- Hell / Dunkel (gleiche Einstellung wie Robot Studio 3D) ----------
+  // hell = schwarze Arme, dunkel = weiße Arme (wie in Robot Studio 3D)
   function applyTheme() {
     var dark = document.documentElement.dataset.theme === 'dark';
+    // Dark Mode: gedämpftes, leicht gräuliches Weiß (reines Weiß strahlt auf Schwarz zu stark)
     BLACK.color.setHex(dark ? 0xc4c4c4 : 0x262626);
     DARK.color.setHex(dark ? 0xa8a8a8 : 0x3a3a3a);
     GREY.color.setHex(dark ? 0x6e6e6e : 0x8f8f8f);
+    WHITEM.color.setHex(dark ? 0xc4c4c4 : 0x1c1c1c);
+    BALLM.color.setHex(dark ? 0x8a8a8a : 0xf0f0ea);
+    H.roll.material.color.setHex(dark ? 0xc8c8c8 : 0x111111);
     F_MAIN.color.setHex(dark ? 0xc4c4c4 : 0x343434);
     F_LIGHT.color.setHex(dark ? 0xb6b6b6 : 0x484848);
     F_DARK.color.setHex(dark ? 0x6e6e6e : 0x7d7d7d);
     F_METAL.color.setHex(dark ? 0x9a9a9a : 0xafafaf);
-    FRAME.color.setHex(dark ? 0x5c5c5c : 0xb9b9b9);
-    GLOVE.color.setHex(dark ? 0xb0b0b0 : 0x4a4a4a);
-    GLOVE_L.color.setHex(dark ? 0x9c9c9c : 0x5e5e5e);
-    CUFF.color.setHex(dark ? 0xd0d0d0 : 0x2c2c2c);
-    amb.intensity = dark ? 0.7 : 0.55; sun.intensity = dark ? 0.35 : 0.5;
+    amb.intensity = dark ? 0.7 : 0.55; sun.intensity = dark ? 0.35 : 0.5;   // wie 3D-Steuerung: im Dark Mode weichere Schatten
     BROWN.color.setHex(dark ? 0x3e3e3e : 0xd4d4d4);
     gridMinor.color.setHex(dark ? 0x272727 : 0xdadada);
     gridMajor.color.setHex(dark ? 0x454545 : 0xc0c0c0);
     labelList.forEach(function (l) { l.userData.paint(dark ? '#cfcfcf' : '#222222'); });
     PLAT_M.color.setHex(dark ? 0x5a5a5a : 0xafafaf); PLAT_TOP.color.setHex(dark ? 0x707070 : 0xd2d2d2);
   }
+  // Seitenleiste ein-/ausklappen (wie Robot Studio 3D)
   var tgl = document.getElementById('toggle-controls'), wrapEl = document.getElementById('wrap'), aside = document.getElementById('controls');
   var propsBtn = document.getElementById('toggle-props');
   propsBtn.addEventListener('click', function () {
     propsOn = !propsOn; held = null; cap = null; fstate = null;
     propsBtn.textContent = propsOn ? 'Blöcke: ein' : 'Blöcke: aus'; propsBtn.setAttribute('aria-pressed', String(propsOn));
-    placeBoxes();
+    placeBoxes(); render();
   });
-  document.getElementById('reset-blocks').addEventListener('click', function () { fstate = null; resetBoxes(); });
+  document.getElementById('reset-blocks').addEventListener('click', function () { fstate = null; resetBoxes(); render(); });
   tgl.addEventListener('click', function () {
     var open = wrapEl.classList.toggle('controls-open');
     aside.inert = !open; tgl.textContent = open ? '›' : '‹';
@@ -980,8 +969,10 @@
     applyTheme();
   });
   applyTheme();
-  document.getElementById('variant').value = '8';
-  resize(); syncUI(); requestAnimationFrame(loop);
+
+  document.getElementById('variant').value = '2';
+  document.getElementById('variant').dispatchEvent(new Event('change'));
+  resize(); render(); requestAnimationFrame(loop);
 })();
 </script>
 </body>

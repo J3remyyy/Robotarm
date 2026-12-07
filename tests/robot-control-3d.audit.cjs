@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync(path.join(__dirname, 'robot-control-3d.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'seiten', 'robot-control-3d.html'), 'utf8');
 const source = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const noop = () => {};
 const context = new Proxy({}, { get: () => noop });

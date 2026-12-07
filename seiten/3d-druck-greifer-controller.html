@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio · 3D-Druck · Greifer-Controller</title>
+<script>if(!/[?&]from=home\b/.test(location.search))location.replace('../index.html#3d-druck');</script>
+<script>(()=>{let t=null;try{t=localStorage.getItem("robot-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
+<style>
+:root{--bg:#f2f2f2;--card:#fbfbfb;--panel:#fbfbfbe6;--field:#fff;--line:#dbdbdb;--ink:#222;--muted:#686868;--orange:#ed7e2a;--stage:radial-gradient(ellipse at 50% 40%,#fff 0,#e9e9e9 85%)}
+:root[data-theme=dark]{--bg:#161616;--card:#1e1e1e;--panel:#1e1e1ee6;--field:#222;--line:#333;--ink:#ececec;--muted:#9a9a9a;--stage:radial-gradient(ellipse at 50% 40%,#2c2c2c 0,#181818 85%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+button,a.btn{font:inherit;font-size:12px;cursor:pointer;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,a.btn:hover{border-color:var(--orange)}
+button:focus-visible,a:focus-visible{outline:3px solid #ed7e2a88;outline-offset:2px}
+button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+a.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid var(--line);background:var(--card);gap:14px;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;font-size:24px;color:var(--orange);text-decoration:none}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:10px;letter-spacing:1.1px;margin-top:4px;text-transform:uppercase}
+.actions{display:flex;gap:8px}
+.tag{font:10px ui-monospace,monospace;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase}
+
+/* Arbeitsbereich: links Dateien, Mitte Modell */
+.work{display:grid;grid-template-columns:300px minmax(0,1fr);height:calc(100dvh - 76px);min-height:560px;border-bottom:1px solid var(--line)}
+aside{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+aside .head{padding:20px 20px 12px}
+aside h2{margin:8px 0 4px;font-size:20px;font-weight:400;letter-spacing:-.6px}
+aside .head p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.list{flex:1;overflow:auto;padding:4px 10px 14px}
+.group{font:10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
+.part{width:100%;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:8px 10px;margin:1px 0}
+.part:hover{border-color:var(--line);background:var(--field)}
+.part[aria-selected=true]{border-color:var(--orange);background:var(--field)}
+.part .no{font:11px ui-monospace,monospace;color:var(--muted)}
+.part[aria-selected=true] .no{color:var(--orange)}
+.part .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.part .dm{font:10px ui-monospace,monospace;color:var(--muted)}
+aside .foot{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap}
+
+#stage{position:relative;background:var(--stage);min-height:0;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;outline:none}
+.toolbar{position:absolute;left:18px;right:18px;top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;backdrop-filter:blur(8px)}
+.seg button{border-color:transparent;background:transparent}
+.seg button[aria-pressed=true]{background:var(--orange);color:#fff}
+.slider{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;backdrop-filter:blur(8px);font-size:12px}
+.slider input{accent-color:var(--orange);width:120px}
+.spacer{flex:1}
+.info{position:absolute;right:18px;bottom:18px;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;backdrop-filter:blur(10px);box-shadow:0 10px 30px #0000001a}
+.info h3{margin:6px 0 8px;font-size:17px;font-weight:600;letter-spacing:-.3px}
+.info p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:12px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 14px;font-size:12px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.ok{color:#2fa36b}
+.info .row{display:flex;gap:8px;flex-wrap:wrap}
+.hint{position:absolute;left:18px;bottom:18px;color:var(--muted);font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;backdrop-filter:blur(8px)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:11px;padding:4px 8px;border-radius:6px;transform:translate(12px,12px);white-space:nowrap}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px;pointer-events:none}
+.dim{font:600 11px ui-monospace,monospace;color:var(--orange);background:var(--panel);border:1px solid var(--orange);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.dim.total{color:var(--ink);border-color:var(--line)}
+
+/* Downloads */
+.dl{max-width:1180px;margin:0 auto;padding:56px 30px 40px}
+.dl h2{font-size:30px;font-weight:400;letter-spacing:-1px;margin:10px 0 10px}
+.lead{color:var(--muted);line-height:1.6;max-width:640px;margin:0 0 26px}
+.dlbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font:10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:400}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--field)}
+tbody tr.sel td{background:var(--field)}
+tbody tr.sel td:first-child{box-shadow:inset 3px 0 var(--orange)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.box h3{margin:6px 0 10px;font-size:16px;font-weight:600}
+.box ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.7}
+footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+@media(max-width:900px){.work{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line);max-height:300px}#stage{height:70vh}.info{position:static;width:auto;margin:0;border-radius:0;border-width:1px 0 0}.hint{display:none}.cols{grid-template-columns:1fr}header{padding:0 16px}.dl{padding:40px 16px}.hide-s{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"../js/vendor/three/three.module.js","three/addons/":"../js/vendor/three/addons/"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><a class="logo" href="../index.html#3d-druck" title="Zur Übersicht" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">3D-Druck · Greifer-Controller V1</div></div></div>
+  <div class="actions"><button id="theme" type="button">Hell / Dunkel</button><a class="btn" href="../index.html#3d-druck">←<span class="hide-s"> Übersicht</span></a></div>
+</header>
+
+<div class="work">
+  <aside>
+    <div class="head">
+      <div class="tag">Dateien · 12 Druckteile</div>
+      <h2>Greifer-Controller</h2>
+      <p>Teil anklicken, um es im Modell hervorzuheben. Im Modus „Druckbett“ liegt es so, wie es gedruckt wird.</p>
+    </div>
+    <div class="list" id="list" role="listbox" aria-label="Druckteile"></div>
+    <div class="foot"><button id="all" type="button">Alle zeigen</button><a class="btn" href="#downloads">↓ Downloads</a></div>
+  </aside>
+
+  <div id="stage">
+    <div class="loading" id="loading">Lade Modell …</div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button type="button" id="mAssembly" aria-pressed="true">Zusammengebaut</button>
+        <button type="button" id="mPrint" aria-pressed="false">Druckbett</button>
+      </div>
+      <label class="slider" id="explodeWrap">Explosion <input type="range" id="explode" min="0" max="100" value="0"></label>
+      <div class="spacer"></div>
+      <button type="button" id="dims" aria-pressed="true">Maße</button>
+      <button type="button" id="reset">Ansicht zurücksetzen</button>
+    </div>
+    <div class="hint">Ziehen: drehen · Rechtsklick/Shift: verschieben · Scrollen: zoomen · Klick: Teil wählen</div>
+    <div class="tip" id="tip" hidden></div>
+    <section class="info" id="info" aria-live="polite"></section>
+  </div>
+</div>
+
+<section class="dl" id="downloads">
+  <div class="tag">Downloads · STL</div>
+  <h2>Selbst drucken</h2>
+  <p class="lead">Die Dateien im Ordner <b>druck</b> liegen schon richtig auf dem Druckbett (flache Seite unten). Alle Teile passen auf ein Druckbett mit 180 × 180 mm – zum Beispiel einen Bambu A1 mini. Maße in Millimetern.</p>
+  <div class="dlbar">
+    <a class="btn primary" href="../3d-druck/greifer-controller-v1/greifer-controller-v1-druckteile.zip" download>↓ Alle Druckteile (ZIP)</a>
+    <a class="btn" href="../3d-druck/greifer-controller-v1/greifer-controller-v1-montage.zip" download>↓ Montage-Lage (ZIP)</a>
+    <a class="btn" href="../3d-druck/greifer-controller-v1/build.py" download>Konstruktion (build.py)</a>
+  </div>
+  <table>
+    <thead><tr><th>Nr.</th><th>Teil</th><th class="hide-s">Maße B × T × H</th><th class="hide-s">Volumen</th><th class="hide-s">Datei</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="cols">
+    <div class="box">
+      <div class="tag">Druckhinweise</div>
+      <h3>So drucken</h3>
+      <ul>
+        <li>PLA oder PETG, 0,2 mm Schichthöhe, 3 Wände.</li>
+        <li>Teile ohne Drehen ins Slicer-Programm ziehen – die Lage passt schon.</li>
+        <li>Zahnräder (Drehdeckel, Ritzel) langsam und mit 0,12–0,16 mm drucken.</li>
+        <li>Löcher haben 0,15 mm Spiel; die D-Wellen-Aufnahmen passen auf 6-mm-Potiwellen.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="tag">Zusätzlich nötig</div>
+      <h3>Teile aus dem Baumarkt</h3>
+      <ul>
+        <li>4 Potentiometer mit 6-mm-D-Welle und M7-Gewindehals (Fuß, Scharnier, Teleskop, Drehdeckel).</li>
+        <li>Drucksensor für die Mulde in der Griffdose.</li>
+        <li>Schrauben: 1 × M8 (Scharnier), 1 × M4 (Griffgelenk), mehrere M3.</li>
+        <li>Füllung für Fuß und Gegengewicht, z. B. Sand oder Muttern.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer>HfG · 2. Semester · Interface Design · Greifer-Controller, Version 1</footer>
+
+<script>
+const BASE = '../3d-druck/greifer-controller-v1/';
+const BED = 180; // mm, Druckraum-Ziel aus build.py
+const PARTS = [
+  { file:'01_Fuss.stl', name:'Fuß', group:'Fuß', size:[170,170,40], vol:362.7,
+    text:'Standfuß Ø 170 mm mit ringförmiger Gewichtskammer. In der Mitte sitzt die Lagerbuchse für die Säule, von unten kommt das Poti für die Drehung hinein; ein Kanal führt das Kabel nach außen.' },
+  { file:'02_Fuss_Deckelring.stl', name:'Deckelring', group:'Fuß', size:[153.6,153.6,4], vol:68.3,
+    text:'Flacher Ring, der die Gewichtskammer im Fuß verschließt. Zwei Löcher zum Verschrauben.' },
+  { file:'03_Saeule_unten.stl', name:'Säule unten', group:'Säule', size:[36,36,146], vol:84.4,
+    text:'Rohr Ø 36 mm. Steckt mit einem Zapfen in der Fußbuchse und greift dort die D-Welle des Potis – so wird die Drehung der Säule gemessen.' },
+  { file:'04_Saeule_oben_Scharnier.stl', name:'Säule oben mit Scharnier', group:'Säule', size:[36,48,160], vol:81.4,
+    text:'Oberes Rohrstück mit Gabel. Die Scharnierachse liegt 280 mm über dem Tisch: auf einer Seite sitzt das Poti für die Neigung, auf der anderen die M8-Achsschraube.' },
+  { file:'05_Teleskop_aussen.stl', name:'Teleskop außen', group:'Arm', size:[220,32,24], vol:68.0,
+    text:'Hauptrohr (200 mm) mit Nabe am Scharnier und Heckblock für das Gegengewicht. Oben eine Sensorplatte für Jojo und Poti, die den Auszug messen.' },
+  { file:'06_Teleskop_innen.stl', name:'Teleskop innen', group:'Arm', size:[200,17.6,17.6], vol:36.2,
+    text:'Vierkantstange, die im Außenrohr gleitet. Eine Nut begrenzt den Weg, vorne verbindet ein M3-Stift sie mit dem Gabelkopf.' },
+  { file:'07_Gegengewicht.stl', name:'Gegengewicht', group:'Arm', size:[92,44,34], vol:40.1,
+    text:'Steckt hinten im Teleskop. Die Schale wird mit Gewicht gefüllt, damit der Arm in jeder Neigung von selbst stehen bleibt.' },
+  { file:'08_Gabelkopf.stl', name:'Gabelkopf', group:'Arm', size:[43,50,26], vol:26.3,
+    text:'Verbindet das Stangenende mit dem Griff: ein Gelenk mit M4-Achse direkt über dem Drehdeckel.' },
+  { file:'09_Griffdose.stl', name:'Griffdose', group:'Griff', size:[50,50,115], vol:55.4,
+    text:'Der Griff in der Hand, Ø 50 × 115 mm. Seitlich eine Mulde für den Drucksensor zum Greifen, unten der Kabelausgang.' },
+  { file:'10_Kopfteil_mit_Zapfen.stl', name:'Kopfteil mit Zapfen', group:'Griff', size:[43.6,43.6,38.5], vol:8.7,
+    text:'Platte oben in der Griffdose mit Zapfen zum Gabelkopf. Trägt das Poti, das die Drehung des Deckels misst.' },
+  { file:'11_Drehdeckel.stl', name:'Drehdeckel', group:'Griff', size:[50,50,15], vol:19.1,
+    text:'Geriffelter Drehring oben auf dem Griff mit Innenverzahnung (40 Zähne, Modul 0,9). Eine Kerbe markiert die Nullstellung.' },
+  { file:'12_Ritzel.stl', name:'Ritzel', group:'Griff', size:[12.6,12.6,6], vol:0.4,
+    text:'Kleines Zahnrad (12 Zähne) auf der Poti-Welle, greift in die Verzahnung des Drehdeckels.' },
+];
+const FILESIZE = {'01_Fuss.stl':130684,'02_Fuss_Deckelring.stl':58084,'03_Saeule_unten.stl':111884,'04_Saeule_oben_Scharnier.stl':154884,'05_Teleskop_aussen.stl':105584,'06_Teleskop_innen.stl':16884,'07_Gegengewicht.stl':16884,'08_Gabelkopf.stl':75584,'09_Griffdose.stl':84084,'10_Kopfteil_mit_Zapfen.stl':141784,'11_Drehdeckel.stl':119684,'12_Ritzel.stl':20984};
+
+const fmt = (n, d=1) => n.toLocaleString('de-DE', { maximumFractionDigits:d, minimumFractionDigits:0 });
+const sizeTxt = s => s.map(v => fmt(v)).join(' × ') + ' mm';
+const kb = b => fmt(b/1024, 0) + ' KB';
+const no = i => String(i+1).padStart(2,'0');
+
+
+/* ---------- Zustand (ohne 3D) ---------- */
+const S = { mode:'assembly', selected:-1 };
+const V = () => window.viewer;   // wird vom 3D-Modul gesetzt, falls three.js lädt
+
+/* ---------- Liste & Tabelle ---------- */
+const list = document.getElementById('list'), rows = document.getElementById('rows');
+let lastGroup = '';
+PARTS.forEach((p, i) => {
+  if (p.group !== lastGroup) { lastGroup = p.group; const g = document.createElement('div'); g.className='group'; g.textContent = p.group; list.append(g); }
+  const b = document.createElement('button');
+  b.type='button'; b.className='part'; b.setAttribute('role','option'); b.setAttribute('aria-selected','false'); b.dataset.i=i;
+  b.innerHTML = `<span class="no">${no(i)}</span><span class="nm">${p.name}</span><span class="dm">${Math.round(Math.max(...p.size))} mm</span>`;
+  b.addEventListener('click', () => select(S.selected === i && S.mode === 'assembly' ? -1 : i, true));
+  list.append(b);
+  const tr = document.createElement('tr'); tr.dataset.i = i;
+  tr.innerHTML = `<td class="num">${no(i)}</td><td>${p.name}</td><td class="num hide-s">${sizeTxt(p.size)}</td><td class="num hide-s">${fmt(p.vol)} cm³</td><td class="num hide-s">${kb(FILESIZE[p.file])}</td><td style="text-align:right"><a class="btn" href="${BASE}druck/${p.file}" download>↓ STL</a></td>`;
+  tr.addEventListener('click', e => { if (e.target.closest('a')) return; select(i, true); document.querySelector('.work').scrollIntoView({ behavior:'smooth' }); });
+  rows.append(tr);
+});
+
+function select(i, user) {
+  S.selected = i; syncList(); renderInfo();
+  if (user) history.replaceState(null, '', location.pathname + location.search + (i >= 0 ? '#' + no(i) : ''));
+  V()?.onSelect(i, user);
+}
+function setMode(m) {
+  S.mode = m;
+  if (m === 'print' && S.selected < 0) S.selected = 0;
+  document.getElementById('mAssembly').setAttribute('aria-pressed', m === 'assembly');
+  document.getElementById('mPrint').setAttribute('aria-pressed', m === 'print');
+  document.getElementById('explodeWrap').style.display = m === 'assembly' ? '' : 'none';
+  renderInfo(); syncList();
+  V()?.onMode(m);
+}
+function syncList() {
+  list.querySelectorAll('.part').forEach(b => b.setAttribute('aria-selected', +b.dataset.i === S.selected));
+  rows.querySelectorAll('tr').forEach(r => r.classList.toggle('sel', +r.dataset.i === S.selected));
+  const s = list.querySelector('[aria-selected=true]'); if (s) s.scrollIntoView({ block:'nearest' });
+}
+function renderInfo() {
+  const el = document.getElementById('info');
+  if (S.selected < 0) {
+    const vol = PARTS.reduce((a, p) => a + p.vol, 0);
+    el.innerHTML = `<div class="tag">Gesamtmodell</div><h3>Greifer-Controller · V1</h3>
+      <p>Ein Standarm mit Teleskop und Griff: Drehen, Neigen, Ausziehen und am Deckel drehen – jede Bewegung misst ein Poti. Teil links oder im Modell anklicken.</p>
+      <dl class="facts"><dt>Druckteile</dt><dd>${PARTS.length}</dd><dt>Höhe</dt><dd>ca. 337 mm</dd><dt>Reichweite</dt><dd>ca. 400 mm</dd><dt>Volumen gesamt</dt><dd>${fmt(vol)} cm³</dd><dt>Gewicht massiv</dt><dd>ca. ${fmt(vol*1.24,0)} g PLA</dd></dl>
+      <div class="row"><a class="btn primary" href="../3d-druck/greifer-controller-v1/greifer-controller-v1-druckteile.zip" download>↓ Alle STL (ZIP)</a></div>`;
+    return;
+  }
+  const p = PARTS[S.selected], fits = Math.max(p.size[0], p.size[1]) <= BED && p.size[2] <= BED;
+  el.innerHTML = `<div class="tag">Teil ${no(S.selected)} · ${p.group}</div><h3>${p.name}</h3><p>${p.text}</p>
+    <dl class="facts"><dt>Maße (Druck)</dt><dd>${sizeTxt(p.size)}</dd><dt>Volumen</dt><dd>${fmt(p.vol)} cm³</dd><dt>Gewicht massiv</dt><dd>ca. ${fmt(p.vol*1.24,0)} g PLA</dd>
+    <dt>Druckbett</dt><dd class="${fits ? 'ok' : ''}">${fits ? '✓ passt auf 180 mm' : 'größer als 180 mm'}</dd><dt>Datei</dt><dd>${p.file} · ${kb(FILESIZE[p.file])}</dd></dl>
+    <div class="row"><a class="btn primary" href="${BASE}druck/${p.file}" download>↓ STL laden</a>${S.mode === 'assembly' ? '<button type="button" data-act="print">Auf dem Druckbett ansehen</button>' : '<button type="button" data-act="asm">Im Modell zeigen</button>'}</div>`;
+  el.querySelector('[data-act]').addEventListener('click', e => setMode(e.currentTarget.dataset.act === 'print' ? 'print' : 'assembly'));
+}
+
+/* ---------- Bedienelemente ---------- */
+document.getElementById('mAssembly').onclick = () => setMode('assembly');
+document.getElementById('mPrint').onclick = () => setMode('print');
+document.getElementById('all').onclick = () => { if (S.mode !== 'assembly') setMode('assembly'); select(-1, true); };
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement, t = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  r.dataset.theme = t; try { localStorage.setItem('robot-theme', t) } catch (e) {}
+  V()?.onTheme();
+};
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape') select(-1, true);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = PARTS.length, d = e.key === 'ArrowDown' ? 1 : -1; select(S.selected < 0 ? (d > 0 ? 0 : n - 1) : (S.selected + d + n) % n, true); }
+});
+S.selected = PARTS.findIndex(p => '#' + p.file.slice(0,2) === location.hash);
+renderInfo(); syncList();
+// Falls three.js nicht geladen werden kann (offline), Hinweis statt Modell
+setTimeout(() => { if (!window.viewer) document.getElementById('loading').innerHTML = 'Das 3D-Modell konnte nicht starten.<br>Bitte die Seite über einen Webserver öffnen (z. B. Live Server).'; }, 8000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/STLLoader.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
+// Daten und Zustand kommen aus dem normalen Skript oben (PARTS, S, select, …)
+
+/* ---------- Szene ---------- */
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);  // STL-Dateien sind Z-oben, Millimeter
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+stage.append(labels.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(300, -400, 700); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, .6); fill.position.set(-500, 300, 200); scene.add(fill);
+
+const mats = {};
+function makeMats() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const base = dark ? 0x8d8d8d : 0xd9d9d9, edge = dark ? 0x111111 : 0x5a5a5a;
+  Object.assign(mats, {
+    base: new THREE.MeshStandardMaterial({ color:base, roughness:.65, metalness:.05 }),
+    hover: new THREE.MeshStandardMaterial({ color:dark ? 0xb5b5b5 : 0xf2f2f2, roughness:.6, emissive:0xed7e2a, emissiveIntensity:.12 }),
+    sel: new THREE.MeshStandardMaterial({ color:0xed7e2a, roughness:.5 }),
+    ghost: new THREE.MeshStandardMaterial({ color:base, roughness:.7, transparent:true, opacity:.16, depthWrite:false }),
+    edge: new THREE.LineBasicMaterial({ color:edge, transparent:true, opacity:dark ? .55 : .35 }),
+    edgeGhost: new THREE.LineBasicMaterial({ color:edge, transparent:true, opacity:.06 }),
+  });
+}
+makeMats();
+
+// Boden / Druckbett
+const floor = new THREE.Group(); scene.add(floor);
+function buildFloor() {
+  floor.clear();
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const c1 = dark ? 0x3a3a3a : 0xc8c8c8, c2 = dark ? 0x262626 : 0xe2e2e2;
+  if (S.mode === 'print') {
+    const g = new THREE.GridHelper(BED, 18, c1, c2); g.rotation.x = Math.PI/2; floor.add(g);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshBasicMaterial({ color: dark ? 0x202020 : 0xf6f6f6, transparent:true, opacity:.8 }));
+    plate.position.z = -.3; floor.add(plate);
+    const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED, BED, 0)), new THREE.LineBasicMaterial({ color:0xed7e2a }));
+    floor.add(frame);
+    const l = label(`Druckbett ${BED} × ${BED} mm`, 'dim total'); l.position.set(0, -BED/2 - 12, 0); floor.add(l);
+  } else {
+    const g = new THREE.GridHelper(800, 40, c1, c2); g.rotation.x = Math.PI/2; g.position.set(100, 0, 0); floor.add(g);
+  }
+}
+
+/* ---------- Laden ---------- */
+const loader = new STLLoader();
+const loadGeo = url => new Promise((res, rej) => loader.load(url, res, undefined, rej));
+const assembly = new THREE.Group(); scene.add(assembly);
+const printGroup = new THREE.Group(); scene.add(printGroup);
+const meshes = [], printGeo = {};
+const center = new THREE.Vector3(100, 0, 170);
+
+function partObject(geo, i) {
+  const m = new THREE.Mesh(geo, mats.base); m.userData.i = i;
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), mats.edge); m.add(e); m.userData.edge = e;
+  return m;
+}
+
+Promise.all(PARTS.map(p => loadGeo(BASE + 'montage/' + p.file))).then(geos => {
+  geos.forEach((geo, i) => {
+    geo.computeBoundingBox();
+    const m = partObject(geo, i);
+    const c = geo.boundingBox.getCenter(new THREE.Vector3());
+    const dir = c.clone().sub(center); dir.z *= 1.3;
+    m.userData.dir = dir.lengthSq() < 1 ? new THREE.Vector3(0,0,1) : dir.normalize();
+    // Teile, die eng beieinander liegen, bekommen etwas mehr Abstand nach Reihenfolge
+    m.userData.dir.addScaledVector(new THREE.Vector3(0,0,1), (i % 4) * .15).normalize();
+    meshes.push(m); assembly.add(m);
+  });
+  document.getElementById('loading').remove();
+  window.viewer = viewer; viewer.onMode(S.mode);
+}).catch(err => {
+  document.getElementById('loading').innerHTML = 'Die STL-Dateien konnten nicht geladen werden.<br>Bitte die Seite über einen Webserver öffnen (z. B. Live Server), nicht direkt als Datei.';
+  console.error(err);
+});
+
+/* ---------- Zustand ---------- */
+let hovered = -1, showDims = true, explode = 0;
+const dimGroup = new THREE.Group(); scene.add(dimGroup);
+
+function label(text, cls='dim') { const d = document.createElement('div'); d.className = cls; d.textContent = text; return new CSS2DObject(d); }
+
+function drawDims(box, total) {
+  dimGroup.clear();
+  if (!showDims || box.isEmpty()) return;
+  const s = box.getSize(new THREE.Vector3()), mn = box.min, mx = box.max;
+  const helper = new THREE.Box3Helper(box, total ? 0x999999 : 0xed7e2a);
+  helper.material.transparent = true; helper.material.opacity = .7; dimGroup.add(helper);
+  const cls = total ? 'dim total' : 'dim';
+  const lx = label(`${fmt(s.x)} mm`, cls); lx.position.set((mn.x+mx.x)/2, mn.y, mn.z); dimGroup.add(lx);
+  const ly = label(`${fmt(s.y)} mm`, cls); ly.position.set(mx.x, (mn.y+mx.y)/2, mn.z); dimGroup.add(ly);
+  const lz = label(`${fmt(s.z)} mm`, cls); lz.position.set(mx.x, mn.y, (mn.z+mx.z)/2); dimGroup.add(lz);
+}
+
+function applyExplode() {
+  meshes.forEach(m => m.position.copy(m.userData.dir).multiplyScalar(explode * 1.6));
+}
+
+function paint() {
+  meshes.forEach((m, i) => {
+    const some = S.selected >= 0;
+    m.material = i === S.selected ? mats.sel : some ? (i === hovered ? mats.hover : mats.ghost) : (i === hovered ? mats.hover : mats.base);
+    m.userData.edge.material = some && i !== S.selected ? mats.edgeGhost : mats.edge;
+    m.renderOrder = some && i !== S.selected ? 1 : 0;
+  });
+}
+
+function updateDims() {
+  if (S.mode === 'print') {
+    const m = printGroup.children[0]; if (!m) return dimGroup.clear();
+    drawDims(new THREE.Box3().setFromObject(m, true), false);
+  } else if (S.selected >= 0) {
+    drawDims(new THREE.Box3().setFromObject(meshes[S.selected], true), false);
+  } else {
+    const b = new THREE.Box3(); meshes.forEach(m => b.union(new THREE.Box3().setFromObject(m, true)));
+    drawDims(b, true);
+  }
+}
+
+async function showPrint(i) {
+  printGroup.clear();
+  if (i < 0) return updateDims();
+  const p = PARTS[i];
+  if (!printGeo[i]) {
+    printGeo[i] = await loadGeo(BASE + 'druck/' + p.file);
+    printGeo[i].computeBoundingBox();
+    const b = printGeo[i].boundingBox;
+    printGeo[i].translate(-(b.min.x + b.max.x)/2, -(b.min.y + b.max.y)/2, -b.min.z);
+  }
+  if (S.mode !== 'print' || S.selected !== i) return;
+  const m = partObject(printGeo[i], i); m.material = mats.sel; printGroup.add(m);
+  updateDims(); frame();
+}
+
+/* ---------- Kamera ---------- */
+function frame() {
+  let box;
+  if (S.mode === 'print') box = printGroup.children.length ? new THREE.Box3().setFromObject(printGroup) : new THREE.Box3(new THREE.Vector3(-BED/2,-BED/2,0), new THREE.Vector3(BED/2,BED/2,40));
+  else if (S.selected >= 0 && meshes[S.selected]) box = new THREE.Box3().setFromObject(meshes[S.selected]);
+  else { box = new THREE.Box3(); meshes.forEach(m => box.union(new THREE.Box3().setFromObject(m))); }
+  if (box.isEmpty()) return;
+  if (S.mode === 'print') box.union(new THREE.Box3(new THREE.Vector3(-BED/2,-BED/2,0), new THREE.Vector3(BED/2,BED/2,0)));
+  const sph = box.getBoundingSphere(new THREE.Sphere());
+  const r = Math.max(sph.radius, 30);
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (S.selected >= 0 && S.mode === 'assembly' ? 1.6 : 1.12);
+  const dir = new THREE.Vector3(.75, -1.1, .62).normalize();
+  tween(sph.center, sph.center.clone().addScaledVector(dir, dist));
+}
+let anim = null;
+function tween(target, pos) {
+  const t0 = controls.target.clone(), p0 = camera.position.clone(), start = performance.now();
+  if (p0.lengthSq() === 0) { controls.target.copy(target); camera.position.copy(pos); return; }
+  anim = now => { const k = Math.min(1, (now - start) / 550), e = 1 - Math.pow(1 - k, 3);
+    controls.target.lerpVectors(t0, target, e); camera.position.lerpVectors(p0, pos, e); if (k >= 1) anim = null; };
+}
+
+/* ---------- Maus ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = document.getElementById('tip');
+let down = null;
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const objs = S.mode === 'assembly' ? meshes : printGroup.children;
+  const hit = ray.intersectObjects(objs, false)[0];
+  return hit ? hit.object.userData.i : -1;
+}
+renderer.domElement.addEventListener('pointermove', e => {
+  const i = pick(e);
+  if (i !== hovered) { hovered = i; paint(); }
+  renderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'grab';
+  const r = stage.getBoundingClientRect();
+  if (i >= 0) { tip.hidden = false; tip.textContent = no(i) + ' · ' + PARTS[i].name; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; }
+  else tip.hidden = true;
+});
+renderer.domElement.addEventListener('pointerleave', () => { hovered = -1; tip.hidden = true; paint(); });
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || S.mode !== 'assembly') return;
+  const i = pick(e); select(i === S.selected ? -1 : i, true);
+});
+
+/* ---------- Verbindung zum normalen Skript ---------- */
+const viewer = {
+  onSelect(i, user) { paint(); if (S.mode === 'print') showPrint(i); else updateDims(); if (user) frame(); },
+  onMode(m) {
+    assembly.visible = m === 'assembly'; printGroup.visible = m === 'print';
+    buildFloor(); paint();
+    if (m === 'print') showPrint(S.selected); else { printGroup.clear(); updateDims(); }
+    frame();
+  },
+  onTheme() { makeMats(); paint(); printGroup.children.forEach(m => { m.material = mats.sel; m.userData.edge.material = mats.edge; }); buildFloor(); },
+};
+document.getElementById('reset').onclick = frame;
+document.getElementById('dims').onclick = e => { showDims = !showDims; e.currentTarget.setAttribute('aria-pressed', showDims); updateDims(); };
+document.getElementById('explode').oninput = e => { explode = +e.target.value; applyExplode(); updateDims(); };
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labels.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+renderer.setAnimationLoop(now => { if (anim) anim(now); controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
+</script>
+</body>
+</html>

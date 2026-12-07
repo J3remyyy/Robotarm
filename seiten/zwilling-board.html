@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot Studio · Zwilling Ansichten</title>
-<script>if(!/[?&]from=home\b/.test(location.search))location.replace('index.html');</script>
+<script>if(!/[?&]from=home\b/.test(location.search))location.replace('../index.html');</script>
 <style>
   :root{--bg:#f5f4f0;--ink:#1d1d1d;--muted:#7a7a76;--line:#e2e0da;--orange:#ed7e2a}
   *{box-sizing:border-box}
@@ -39,8 +39,8 @@
 </head>
 <body>
 <header>
-  <div class="brand"><a class="logo" href="index.html" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Kleiner Zwilling · Ansichten</div></div></div>
-  <div class="actions"><a class="btn" href="zwilling-3d.html?from=home">3D öffnen ↗</a><button id="all">Alle als PNG speichern</button><a class="btn" href="index.html">← Übersicht</a></div>
+  <div class="brand"><a class="logo" href="../index.html" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Kleiner Zwilling · Ansichten</div></div></div>
+  <div class="actions"><a class="btn" href="zwilling-3d.html?from=home">3D öffnen ↗</a><button id="all">Alle als PNG speichern</button><a class="btn" href="../index.html">← Übersicht</a></div>
 </header>
 <main>
   <div class="tag">Konzept · Kleiner Zwilling</div>
@@ -50,7 +50,7 @@
   <div class="boards" id="boards"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="zwilling-modell.js"></script>
+<script src="../js/zwilling-modell.js"></script>
 <script>
 (function(){
   const BG=0xf5f4f0, K=1.5, PW=1600, PH=900, D=Math.PI/180;

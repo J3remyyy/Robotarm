@@ -43,6 +43,25 @@ a.card:focus-visible{outline:3px solid #ed7e2a88;outline-offset:3px}
 .kind.digital{background:var(--orange);border-color:var(--orange);color:#fff}
 .kind.digital::before{border-radius:50%;background:#fff;border-color:#fff}
 footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.pager{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px #0000001a;transition:border-color .15s,color .15s,transform .15s}
+.pager:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-50%) scale(1.06)}
+.pager:focus-visible{outline:3px solid #ed7e2a88;outline-offset:3px}
+.pager.next{right:22px}.pager.prev{left:22px}
+.pager .hint{position:absolute;right:62px;white-space:nowrap;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.pager.prev .hint{right:auto;left:62px}
+.page[hidden],.pager[hidden]{display:none}
+.page{animation:slide .35s ease}
+.page.from-left{animation-name:slideL}
+@keyframes slide{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:40px}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid var(--muted);background:transparent;cursor:pointer}
+.dots button[aria-current=true]{background:var(--orange);border-color:var(--orange)}
+.visual .part{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.visual .bed line{stroke:var(--line);stroke-width:1}
+.kind.print{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.kind.print::before{border-color:var(--card)}
+@media(max-width:900px){.pager{top:auto;bottom:18px;transform:none}.pager:hover{transform:scale(1.06)}.pager .hint{display:none}}
 @media(max-width:620px){header{padding:0 16px}main{padding:36px 16px}h2{font-size:26px}.cards{grid-template-columns:1fr}footer{padding:16px}}
 </style>
 </head>
@@ -52,11 +71,12 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
   <button id="theme" type="button">Hell / Dunkel</button>
 </header>
 <main>
-  <div class="tag">Übersicht</div>
+<section class="page" id="steuerung" data-page="0" aria-label="Seite 1 · Steuerung">
+  <div class="tag">Übersicht · 1 / 2</div>
   <h2>Roboterarm steuern</h2>
   <p class="lead">Wege, den Arm zu bewegen: direkt in der 3D-Szene, über einen kleinen Mini-Controller, mit einem Handschuh, der an Fäden in einem Würfel hängt, oder über eine Stange mit Handschale, deren Bewegung der Greifer gleichgerichtet nachfährt, der kleine Zwilling mit Griff – und neu: die 3D-Steuerung mit dem Arm auf einem Podest.</p>
   <div class="cards">
-    <a class="card" href="robot-control-podest-variante.html?from=home">
+    <a class="card" href="seiten/robot-control-podest-variante.html?from=home">
       <div class="visual"><span class="kind digital">Digitale Steuerung</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="20" y="100" width="180" height="30" rx="2"/>
@@ -74,7 +94,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="robot-control-podest.html?from=home">
+    <a class="card" href="seiten/robot-control-podest.html?from=home">
       <div class="visual"><span class="kind digital">Digitale Steuerung</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="20" y="100" width="180" height="30" rx="2"/>
@@ -92,7 +112,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="zwilling-board.html?from=home">
+    <a class="card" href="seiten/zwilling-board.html?from=home">
       <div class="visual"><span class="kind">Konzept für den physischen Controller</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect x="18" y="18" width="88" height="50" rx="4" fill="none" stroke="var(--muted)" stroke-width="2"/>
@@ -108,7 +128,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="zwilling-3d.html?from=home">
+    <a class="card" href="seiten/zwilling-3d.html?from=home">
       <div class="visual"><span class="kind">Konzept für den physischen Controller</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="14" y="104" width="56" height="26" rx="2"/>
@@ -128,7 +148,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="seilzug-wuerfel.html?from=home">
+    <a class="card" href="seiten/seilzug-wuerfel.html?from=home">
       <div class="visual"><span class="kind">Konzept für den physischen Controller</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <g class="frame"><path d="M14 44 L64 22 L104 36 L54 58 Z M14 44 L14 118 L54 132 L54 58 M104 36 L104 110 L54 132 M64 22 L64 96 L14 118 M64 96 L104 110"/></g>
@@ -146,7 +166,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="robot-control-stange.html?from=home">
+    <a class="card" href="seiten/robot-control-stange.html?from=home">
       <div class="visual"><span class="kind">Konzept für den physischen Controller</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="30" y="92" width="34" height="40" rx="2"/>
@@ -167,7 +187,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="mini-controller-simulation.html?from=home">
+    <a class="card" href="seiten/mini-controller-simulation.html?from=home">
       <div class="visual"><span class="kind">Konzept für den physischen Controller</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="8" y="60" width="8" height="50" rx="2"/>
@@ -186,7 +206,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <span class="go">Öffnen →</span>
       </div>
     </a>
-    <a class="card" href="robot-control-3d.html?from=home">
+    <a class="card" href="seiten/robot-control-3d.html?from=home">
       <div class="visual"><span class="kind digital">Digitale Steuerung</span>
         <svg aria-hidden="true" viewBox="0 0 220 140">
           <rect class="wall" x="8" y="20" width="10" height="110" rx="2"/>
@@ -203,13 +223,65 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
       </div>
     </a>
   </div>
+</section>
+<section class="page" id="3d-druck" data-page="1" aria-label="Seite 2 · 3D-Druck" hidden>
+  <div class="tag">Übersicht · 2 / 2</div>
+  <h2>Zum Nachbauen</h2>
+  <p class="lead">Alles, was aus dem Projekt in die Hand genommen werden kann: druckbare Teile mit Maßen, Ansicht im Raum und Download für den 3D-Drucker.</p>
+  <div class="cards">
+    <a class="card" href="seiten/3d-druck-greifer-controller.html?from=home">
+      <div class="visual"><span class="kind print">3D-druckbar · STL</span>
+        <svg aria-hidden="true" viewBox="0 0 220 140">
+          <g class="bed"><line x1="20" y1="132" x2="200" y2="132"/><line x1="40" y1="126" x2="180" y2="126"/></g>
+          <ellipse class="part" cx="62" cy="124" rx="34" ry="7"/>
+          <rect class="part" x="55" y="62" width="14" height="60" rx="2"/>
+          <path class="part" d="M50 62 h24 v-12 h-24 z"/>
+          <line x1="62" y1="52" x2="172" y2="30" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+          <line x1="40" y1="56" x2="62" y2="52" stroke="var(--muted)" stroke-width="7" stroke-linecap="round"/>
+          <circle class="j" cx="62" cy="52" r="7"/>
+          <path class="part" d="M172 30 v18"/>
+          <rect x="160" y="50" width="24" height="56" rx="6" fill="var(--orange)" opacity=".85"/>
+          <rect x="158" y="44" width="28" height="8" rx="2" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="tag">01 · Greifer-Controller · Version 1</div>
+        <h3>3D-druckbare Elemente</h3>
+        <p>Die zwölf Druckteile des Greifer-Controllers: zusammengebaut im Raum drehen, einzelne Teile mit Maßen und Volumen ansehen und die STL-Dateien herunterladen.</p>
+        <span class="go">Öffnen →</span>
+      </div>
+    </a>
+  </div>
+</section>
+<nav class="dots" aria-label="Seiten"><button type="button" data-go="0" aria-label="Seite 1 · Steuerung"></button><button type="button" data-go="1" aria-label="Seite 2 · 3D-Druck"></button></nav>
 </main>
+<button class="pager next" type="button" data-go="1" aria-label="Weiter zu 3D-Druck"><span class="hint">3D-Druck</span>→</button>
+<button class="pager prev" type="button" data-go="0" aria-label="Zurück zur Steuerung" hidden><span class="hint">Steuerung</span>←</button>
 <footer>HfG · 2. Semester · Interface Design</footer>
 <script>
 document.getElementById('theme').addEventListener('click',()=>{
   const r=document.documentElement,t=r.dataset.theme==='dark'?'light':'dark';
   r.dataset.theme=t;try{localStorage.setItem('robot-theme',t)}catch(e){}
 });
+</script>
+<script>
+(()=>{
+  const pages=[...document.querySelectorAll('.page')],next=document.querySelector('.pager.next'),prev=document.querySelector('.pager.prev'),dots=[...document.querySelectorAll('.dots button')];
+  let cur=-1;
+  function show(i,push){
+    if(i===cur)return;const back=i<cur;cur=i;
+    pages.forEach((p,k)=>{p.hidden=k!==i;p.classList.toggle('from-left',back)});
+    next.hidden=i===pages.length-1;prev.hidden=i===0;
+    dots.forEach((d,k)=>d.setAttribute('aria-current',k===i));
+    const h=i?'#'+pages[i].id:location.pathname+location.search;
+    if(push)history.pushState(null,'',h);
+  }
+  const fromHash=()=>Math.max(0,pages.findIndex(p=>'#'+p.id===location.hash));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{show(+b.dataset.go,true);scrollTo({top:0,behavior:'smooth'})}));
+  addEventListener('popstate',()=>show(fromHash()));
+  addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&cur<pages.length-1)show(cur+1,true);if(e.key==='ArrowLeft'&&cur>0)show(cur-1,true)});
+  show(fromHash());
+})();
 </script>
 </body>
 </html>

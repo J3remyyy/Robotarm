@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robot Studio · Kleiner Zwilling</title>
-<script>if(!/[?&]from=home\b/.test(location.search))location.replace('index.html');</script>
+<script>if(!/[?&]from=home\b/.test(location.search))location.replace('../index.html');</script>
 <script>(()=>{let t=null;try{t=localStorage.getItem("robot-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
 <style>
   :root{--bg:#f2f2f2;--panel:#fbfbfbe6;--head:#fafafa;--field:#fff;--line:#dbdbdb;--ink:#222;--muted:#6b6b6b;--orange:#ed7e2a;--seg:#ececec}
@@ -55,11 +55,11 @@
 </head>
 <body>
 <header>
-  <div class="brand"><a class="logo" href="index.html" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Kleiner Zwilling · 3D</div></div></div>
+  <div class="brand"><a class="logo" href="../index.html" aria-label="Zur Übersicht">⌁</a><div><h1>Robot Studio</h1><div class="sub">Kleiner Zwilling · 3D</div></div></div>
   <div class="actions">
     <a class="btn" href="zwilling-board.html?from=home">Ansichten ↗</a>
     <button id="theme" type="button">◐</button>
-    <a class="btn" href="index.html">← Übersicht</a>
+    <a class="btn" href="../index.html">← Übersicht</a>
   </div>
 </header>
 <div id="stage">
@@ -93,7 +93,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="zwilling-modell.js"></script>
+<script src="../js/zwilling-modell.js"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id), D=Math.PI/180;
