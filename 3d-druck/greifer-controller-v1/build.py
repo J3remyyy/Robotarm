@@ -8,7 +8,7 @@ import trimesh
 
 M = m3.Manifold
 SEG = 72
-OUT = os.path.join(os.path.dirname(__file__), "stl")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "druck")   # Druckteile, flach aufs Bett gelegt
 os.makedirs(OUT, exist_ok=True)
 
 # ---------- Grundformen ----------
@@ -68,6 +68,10 @@ def fuss():
     # Poti-Kammer von unten + Kabelkanal
     b -= cyl_z(13, -1, 10)
     b -= box(-90, 0, -4, 4, -1, 5)
+    # Schraubdome für den Deckelring (2 × M4×16, selbstschneidend in Ø 3,4)
+    for x in (49, -49):
+        b += cyl_z(5, 7, BASE_H - 4, x=x)
+        b -= cyl_z(1.7, BASE_H - 18, BASE_H + 1, x=x)
     # Fasen-Ersatz: kleine Abrundung oben außen
     return b
 
@@ -220,7 +224,8 @@ def gabelkopf():
         f += box(-7, 7, y0, y1, 0, FORK_H) + cyl_y(7, y0, y1)
     blk = box(-36, 7, -13, 13, FORK_H - 13, FORK_H + 13)
     blk -= box(-37, -15, -9.0, 9.0, FORK_H - 9.0, FORK_H + 9.0)
-    blk -= cyl_z(1.6, FORK_H - 14, FORK_H + 14, x=-26)
+    # M3-Querloch fluchtet mit dem Loch der Innenstange (8 mm vor ihrem Ende, Stangenende bei x=-15)
+    blk -= cyl_z(1.6, FORK_H - 14, FORK_H + 14, x=-23)
     f += blk
     f -= box(-8, 8, -ci, ci, -8, FORK_H - 13)            # Spalt für Zapfen
     f -= cyl_y(2.2, -14, 14)                      # M4

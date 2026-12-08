@@ -35,7 +35,7 @@ def fixed_parts():
 def clash(a, b):
     return (a ^ b).volume()
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--export" not in sys.argv:
     fx = fixed_parts()
     print("Achse Scharnier z =", BASE_H + A_LEN + saeule_oben()[1])
     for k1 in fx:
@@ -55,3 +55,27 @@ if __name__ == "__main__":
                     if v > 1: hits.append((names[i], names[j], round(v, 1)))
             reach = TEL_LEN + b + 14
             print(f"pitch {pitch:>3}° b={b:>3}: Griffachse x={axle[0]:.0f} z={axle[2]:.0f}  Kollisionen: {hits or 'keine'}")
+
+
+# ---------- Export in Montage-Lage (für die Website) ----------
+# Aufruf:  python3 assembly.py --export
+# Pitch 20° und Auszug b = 90 mm entsprechen der Lage der bisherigen montage/-Dateien.
+FILES = {
+    "Fuß": "01_Fuss.stl", "Deckelring": "02_Fuss_Deckelring.stl", "Säule unten": "03_Saeule_unten.stl",
+    "Säule oben": "04_Saeule_oben_Scharnier.stl", "Teleskop außen": "05_Teleskop_aussen.stl",
+    "Teleskop innen": "06_Teleskop_innen.stl", "Gegengewicht": "07_Gegengewicht.stl", "Gabelkopf": "08_Gabelkopf.stl",
+    "Griffdose": "09_Griffdose.stl", "Kopfteil": "10_Kopfteil_mit_Zapfen.stl", "Drehdeckel": "11_Drehdeckel.stl",
+    "Ritzel": "12_Ritzel.stl",
+}
+
+def export_montage(pitch=20, b=90):
+    import os
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "montage")
+    os.makedirs(out, exist_ok=True)
+    ap, _ = arm_parts(pitch, b)
+    for name, man in {**fixed_parts(), **ap}.items():
+        to_trimesh(man).export(os.path.join(out, FILES[name]))   # Weltkoordinaten, nicht verschoben
+        print("montage/" + FILES[name])
+
+if __name__ == "__main__" and "--export" in sys.argv:
+    export_montage()

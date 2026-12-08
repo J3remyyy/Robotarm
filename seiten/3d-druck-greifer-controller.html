@@ -83,6 +83,11 @@ tbody tr.sel td:first-child{box-shadow:inset 3px 0 var(--orange)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 .box h3{margin:6px 0 10px;font-size:16px;font-weight:600}
 .box ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.7}
+.cols3{grid-template-columns:repeat(3,1fr)}
+#montage{padding-top:20px}
+table.bom td{vertical-align:top}
+table.bom tbody tr{cursor:default}
+table.bom td:last-child{color:var(--muted)}
 footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
 @media(max-width:900px){.work{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line);max-height:300px}#stage{height:70vh}.info{position:static;width:auto;margin:0;border-radius:0;border-width:1px 0 0}.hint{display:none}.cols{grid-template-columns:1fr}header{padding:0 16px}.dl{padding:40px 16px}.hide-s{display:none}}
 </style>
@@ -102,7 +107,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
       <p>Teil anklicken, um es im Modell hervorzuheben. Im Modus „Druckbett“ liegt es so, wie es gedruckt wird.</p>
     </div>
     <div class="list" id="list" role="listbox" aria-label="Druckteile"></div>
-    <div class="foot"><button id="all" type="button">Alle zeigen</button><a class="btn" href="#downloads">↓ Downloads</a></div>
+    <div class="foot"><button id="all" type="button">Alle zeigen</button><a class="btn" href="#downloads">↓ Downloads</a><a class="btn" href="#montage">Montage</a></div>
   </aside>
 
   <div id="stage">
@@ -141,20 +146,74 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
       <div class="tag">Druckhinweise</div>
       <h3>So drucken</h3>
       <ul>
-        <li>PLA oder PETG, 0,2 mm Schichthöhe, 3 Wände.</li>
+        <li>PLA oder PETG, 0,2 mm Schichthöhe, 3 Wände, 15–20 % Füllung.</li>
         <li>Teile ohne Drehen ins Slicer-Programm ziehen – die Lage passt schon.</li>
         <li>Zahnräder (Drehdeckel, Ritzel) langsam und mit 0,12–0,16 mm drucken.</li>
         <li>Löcher haben 0,15 mm Spiel; die D-Wellen-Aufnahmen passen auf 6-mm-Potiwellen.</li>
+        <li>Den Fuß mit 10 % Füllung drucken – er bekommt ohnehin Sand als Gewicht.</li>
       </ul>
     </div>
     <div class="box">
-      <div class="tag">Zusätzlich nötig</div>
-      <h3>Teile aus dem Baumarkt</h3>
+      <div class="tag">Filament · Schätzung</div>
+      <h3>ca. 450–650 g PLA</h3>
       <ul>
-        <li>4 Potentiometer mit 6-mm-D-Welle und M7-Gewindehals (Fuß, Scharnier, Teleskop, Drehdeckel).</li>
-        <li>Drucksensor für die Mulde in der Griffdose.</li>
-        <li>Schrauben: 1 × M8 (Scharnier), 1 × M4 (Griffgelenk), mehrere M3.</li>
-        <li>Füllung für Fuß und Gegengewicht, z. B. Sand oder Muttern.</li>
+        <li>Massiv wären es 855 cm³ ≈ 1.060 g; mit 3 Wänden und 15–20 % Füllung etwa die Hälfte.</li>
+        <li>Allein der Fuß macht gut 40 % des Materials aus.</li>
+        <li>Kosten etwa 8–15 € Filament, dazu rund 1 € Strom bei 25–35 h Druckzeit.</li>
+        <li>Genaue Werte zeigt der Slicer, wenn alle STL-Dateien geladen sind.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="dl" id="montage">
+  <div class="tag">Montage · Materialliste</div>
+  <h2>Zusammenbauen</h2>
+  <p class="lead">Alles, was neben den Druckteilen gebraucht wird, und wie die Teile zusammenhalten. Schraubenlängen sind auf die Konstruktion abgestimmt.</p>
+  <table class="bom">
+    <thead><tr><th>Verbindung</th><th>Teil</th><th class="hide-s">Anzahl</th><th>Hinweis</th></tr></thead>
+    <tbody>
+      <tr><td>Säule unten ↔ Säule oben</td><td>M3 × 40 + Mutter M3</td><td class="num hide-s">1</td><td>quer durch die Säule (Ø 36 mm)</td></tr>
+      <tr><td>Scharnier</td><td>M8 × 20 + Unterlegscheiben M8</td><td class="num hide-s">1 + 2–4</td><td>schneidet sich ins Ø-7-mm-Loch der Nabe. Scheiben füllen die je 4 mm Spalt neben der Nabe. Mit Federscheibe wird es ein Reibgelenk.</td></tr>
+      <tr><td>Gegengewicht ↔ Teleskop</td><td>M3 × 30 + Mutter M3</td><td class="num hide-s">1</td><td>senkrecht durch den Heckblock</td></tr>
+      <tr><td>Teleskop-Anschlag</td><td>M3 × 8</td><td class="num hide-s">1</td><td><b>nicht länger</b> – die Spitze läuft in der Nut, M3 × 10 klemmt die Stange</td></tr>
+      <tr><td>Jojo + Poti auf der Sensorplatte</td><td>M3 × 8 (oder M2,5)</td><td class="num hide-s">2</td><td>selbstschneidend in Ø 2,8 mm</td></tr>
+      <tr><td>Gabelkopf ↔ Innenstange</td><td>M3 × 30 + Mutter M3</td><td class="num hide-s">1</td><td>senkrecht durch Block und Stange</td></tr>
+      <tr><td>Griffgelenk</td><td>M4 × 35 + Stoppmutter M4</td><td class="num hide-s">1</td><td>nur so fest, dass der Griff noch frei pendelt</td></tr>
+      <tr><td>Deckelring ↔ Fuß</td><td>M4 × 16</td><td class="num hide-s">2</td><td>in die zwei Schraubdome im Fuß</td></tr>
+      <tr><td>Kopfteil ↔ Griffdose</td><td>Sekundenkleber</td><td class="num hide-s">–</td><td>damit sich die Dose beim Drehen am Deckel nicht mitdreht</td></tr>
+      <tr><td>Sensoren</td><td>Potentiometer, 6-mm-D-Welle, M7-Gewindehals, Welle ≥ 15 mm</td><td class="num hide-s">4</td><td>Fuß, Scharnier, Teleskop, Drehdeckel – Muttern liegen bei</td></tr>
+      <tr><td>Teleskop-Auszug</td><td>Ausweis-Jojo (Rolle mit Schnur)</td><td class="num hide-s">1</td><td>Schnur vorne an der Innenstange befestigen</td></tr>
+      <tr><td>Greifen</td><td>Drucksensor (FSR, Streifen ca. 20 × 60 mm)</td><td class="num hide-s">1</td><td>in die Mulde der Griffdose kleben</td></tr>
+      <tr><td>Gewicht</td><td>Sand oder Stahlmuttern</td><td class="num hide-s">–</td><td>Fuß und Gegengewicht-Schale</td></tr>
+    </tbody>
+  </table>
+  <div class="cols cols3">
+    <div class="box">
+      <div class="tag">Fuß &amp; Säule</div>
+      <h3>Was sich unten dreht</h3>
+      <ul>
+        <li>Fuß und Deckelring stehen still – nur die Säule dreht sich.</li>
+        <li>Das Poti wird von unten in den Fuß geschraubt, seine Welle zeigt nach oben.</li>
+        <li>Die Säule steckt mit ihrem Zapfen (Ø 30 mm) in der Lagerbuchse und greift die Welle über die abgeflachte Bohrung.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="tag">Scharnier &amp; Teleskop</div>
+      <h3>Neigen und Ausziehen</h3>
+      <ul>
+        <li>Die Nabe des Teleskops sitzt in der Gabel: links das Poti, rechts die M8-Schraube.</li>
+        <li>Die Innenstange gleitet im Außenrohr. Die M3-Schraube vorne läuft in der Nut und begrenzt den Weg auf etwa 14 cm.</li>
+        <li>Das Gegengewicht hält den Arm, wenn man loslässt – sonst kippt er nach vorn und der echte Arm fährt mit.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="tag">Griff</div>
+      <h3>Drehdeckel und Ritzel</h3>
+      <ul>
+        <li>Der Griff hängt an der M4-Schraube im Gabelkopf und bleibt dadurch immer senkrecht.</li>
+        <li>Das Kopfteil trägt ein Poti mit dem Ritzel. Dreht man den Deckel, dreht seine Innenverzahnung das Ritzel.</li>
+        <li>Übersetzung 40 : 12 – der Deckel lässt sich nur etwa 80–90° drehen, bevor das Poti am Anschlag ist.</li>
       </ul>
     </div>
   </div>
@@ -165,10 +224,10 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
 const BASE = '../3d-druck/greifer-controller-v1/';
 const BED = 180; // mm, Druckraum-Ziel aus build.py
 const PARTS = [
-  { file:'01_Fuss.stl', name:'Fuß', group:'Fuß', size:[170,170,40], vol:362.7,
-    text:'Standfuß Ø 170 mm mit ringförmiger Gewichtskammer. In der Mitte sitzt die Lagerbuchse für die Säule, von unten kommt das Poti für die Drehung hinein; ein Kanal führt das Kabel nach außen.' },
+  { file:'01_Fuss.stl', name:'Fuß', group:'Fuß', size:[170,170,40], vol:366.8,
+    text:'Standfuß Ø 170 mm mit ringförmiger Gewichtskammer und zwei Schraubdomen für den Deckelring. In der Mitte sitzt die Lagerbuchse für die Säule, von unten kommt das Poti für die Drehung hinein; ein Kanal führt das Kabel nach außen.' },
   { file:'02_Fuss_Deckelring.stl', name:'Deckelring', group:'Fuß', size:[153.6,153.6,4], vol:68.3,
-    text:'Flacher Ring, der die Gewichtskammer im Fuß verschließt. Zwei Löcher zum Verschrauben.' },
+    text:'Flacher Ring, der die Gewichtskammer im Fuß verschließt. Wird mit zwei M4 × 16 in die Schraubdome des Fußes geschraubt.' },
   { file:'03_Saeule_unten.stl', name:'Säule unten', group:'Säule', size:[36,36,146], vol:84.4,
     text:'Rohr Ø 36 mm. Steckt mit einem Zapfen in der Fußbuchse und greift dort die D-Welle des Potis – so wird die Drehung der Säule gemessen.' },
   { file:'04_Saeule_oben_Scharnier.stl', name:'Säule oben mit Scharnier', group:'Säule', size:[36,48,160], vol:81.4,
@@ -176,11 +235,11 @@ const PARTS = [
   { file:'05_Teleskop_aussen.stl', name:'Teleskop außen', group:'Arm', size:[220,32,24], vol:68.0,
     text:'Hauptrohr (200 mm) mit Nabe am Scharnier und Heckblock für das Gegengewicht. Oben eine Sensorplatte für Jojo und Poti, die den Auszug messen.' },
   { file:'06_Teleskop_innen.stl', name:'Teleskop innen', group:'Arm', size:[200,17.6,17.6], vol:36.2,
-    text:'Vierkantstange, die im Außenrohr gleitet. Eine Nut begrenzt den Weg, vorne verbindet ein M3-Stift sie mit dem Gabelkopf.' },
+    text:'Vierkantstange, die im Außenrohr gleitet. Eine Nut begrenzt den Weg, vorne verbindet eine M3-Schraube sie mit dem Gabelkopf.' },
   { file:'07_Gegengewicht.stl', name:'Gegengewicht', group:'Arm', size:[92,44,34], vol:40.1,
     text:'Steckt hinten im Teleskop. Die Schale wird mit Gewicht gefüllt, damit der Arm in jeder Neigung von selbst stehen bleibt.' },
   { file:'08_Gabelkopf.stl', name:'Gabelkopf', group:'Arm', size:[43,50,26], vol:26.3,
-    text:'Verbindet das Stangenende mit dem Griff: ein Gelenk mit M4-Achse direkt über dem Drehdeckel.' },
+    text:'Verbindet das Stangenende (M3 × 30) mit dem Griff: ein Gelenk mit M4-Achse direkt über dem Drehdeckel, an dem der Griff frei pendelt.' },
   { file:'09_Griffdose.stl', name:'Griffdose', group:'Griff', size:[50,50,115], vol:55.4,
     text:'Der Griff in der Hand, Ø 50 × 115 mm. Seitlich eine Mulde für den Drucksensor zum Greifen, unten der Kabelausgang.' },
   { file:'10_Kopfteil_mit_Zapfen.stl', name:'Kopfteil mit Zapfen', group:'Griff', size:[43.6,43.6,38.5], vol:8.7,
@@ -190,7 +249,7 @@ const PARTS = [
   { file:'12_Ritzel.stl', name:'Ritzel', group:'Griff', size:[12.6,12.6,6], vol:0.4,
     text:'Kleines Zahnrad (12 Zähne) auf der Poti-Welle, greift in die Verzahnung des Drehdeckels.' },
 ];
-const FILESIZE = {'01_Fuss.stl':130684,'02_Fuss_Deckelring.stl':58084,'03_Saeule_unten.stl':111884,'04_Saeule_oben_Scharnier.stl':154884,'05_Teleskop_aussen.stl':105584,'06_Teleskop_innen.stl':16884,'07_Gegengewicht.stl':16884,'08_Gabelkopf.stl':75584,'09_Griffdose.stl':84084,'10_Kopfteil_mit_Zapfen.stl':141784,'11_Drehdeckel.stl':119684,'12_Ritzel.stl':20984};
+const FILESIZE = {'01_Fuss.stl':188284,'02_Fuss_Deckelring.stl':58084,'03_Saeule_unten.stl':111884,'04_Saeule_oben_Scharnier.stl':154884,'05_Teleskop_aussen.stl':105584,'06_Teleskop_innen.stl':16884,'07_Gegengewicht.stl':16884,'08_Gabelkopf.stl':75784,'09_Griffdose.stl':84084,'10_Kopfteil_mit_Zapfen.stl':141784,'11_Drehdeckel.stl':119684,'12_Ritzel.stl':20984};
 
 const fmt = (n, d=1) => n.toLocaleString('de-DE', { maximumFractionDigits:d, minimumFractionDigits:0 });
 const sizeTxt = s => s.map(v => fmt(v)).join(' × ') + ' mm';
