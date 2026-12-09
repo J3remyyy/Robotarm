@@ -181,17 +181,18 @@ body>header{background:#fafafa}
 #grip-toggle{border:1px solid #ffffffb0!important;border-radius:999px!important;background:#ffffffee!important;color:#222!important;box-shadow:0 2px 10px #0000003d,inset 0 -2px 0 #0000000d!important;transition:background .15s,color .15s,box-shadow .15s}
 #grip-toggle svg{width:62%;height:auto}
 #grip-toggle:hover{background:#fff!important;box-shadow:0 4px 16px #00000050!important}
-#grip-toggle[data-state=closed]{background:#4270d6!important;color:#fff!important;border-color:#ffffff80!important}
+
 :root[data-theme=dark] #grip-toggle{background:#f2f2f2ee!important;color:#111!important}
 
 #grip-toggle{background:#ffffff8c!important;backdrop-filter:blur(3px);border:1px solid #ffffff8c!important;box-shadow:0 1px 5px #00000030!important;color:#1a1a1a!important}
 #grip-toggle svg{width:58%}
 #grip-toggle svg path{stroke-width:2.2}
 #grip-toggle:hover{background:#ffffffd0!important}
-#grip-toggle[data-state=closed]{background:#4270d6c8!important;color:#fff!important}
+#grip-toggle[data-state=closed]{background:#1a1a1ab8!important;color:#fff!important;border-color:#ffffff40!important}
 :root[data-theme=dark] #grip-toggle{background:#ffffff80!important;color:#111!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 #latency,.stage .latency,.stage.usb .latency{display:none!important}
+#reset-blocks,#auto-grab,#toggle-props,#props-toggle{display:none!important}
 </style>
 </head>
 <body>
@@ -297,6 +298,7 @@ const L_BODY=[238,236,231],L_ALU=[192,195,199],L_ALUD=[128,133,139];
 // Würfel stehen rechts vom Arm (Welt -Y) auf dem Podest, ca. 22–28 cm von der Drehachse (dichter an der Basis kann der Arm nicht senkrecht greifen).
 // Unterschiedliche Größen; jede Box ist in mindestens einer Richtung ≤ 38 mm, passt also in den Greifer (max. ≈ 58 mm).
 const WORKSPACE=[{home:[-135,-250,TABLE_Z+19],size:[38,38,38],color:[66,112,214],name:'A'},{home:[-80,-195,TABLE_Z+19],size:[38,38,38],color:[66,112,214],name:'B'},{home:[10,-235,TABLE_Z+19],size:[38,38,38],color:[66,112,214],name:'C'},{home:[-35,-272,TABLE_Z+19],size:[38,38,38],color:[66,112,214],name:'D'}].map(o=>({...o,p:o.home.slice(),axes:IDENTITY.map(v=>v.slice()),velocity:0}));
+WORKSPACE.length=0;/* keine Blöcke */
 let meshLayer='robot',solidCapture=null,collisionPart='arm';
 let polygons=[];
 /* Jeder Quader/Zylinder ist ein geschlossener, konvexer Körper (prim). Rückseiten werden nicht gezeichnet,
@@ -775,7 +777,7 @@ function drawShadows(){if(renderingSecondary||viewMode==='tool')return;
  ctx.restore()}
 /* Ablagefläche auf dem Boden vor dem Greifer: blaue Kontur, keine Füllung */
 const DROP={c:[150,0],h:30};
-function dropZone(){if(!propsVisible)return;const z=FLOOR_Z+.6,[cx,cy]=DROP.c,h=DROP.h,c=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h]];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];stroke3D([a[0],a[1],z],[b[0],b[1],z],'#4270d6',2.4)}}
+function dropZone(){const z=FLOOR_Z+.6,[cx,cy]=DROP.c,h=DROP.h,c=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h]];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];stroke3D([a[0],a[1],z],[b[0],b[1],z],'#4270d6',2.4)}}
 /* Holzmaserung auf dem Podest: lange Dielen-Fugen */
 function woodGrain(){const x0=PEDESTAL.p[0]-PEDESTAL.size[0]/2,x1=PEDESTAL.p[0]+PEDESTAL.size[0]/2,y=PEDESTAL.size[1]/2,z=TABLE_Z+.2;ctx.save();ctx.setLineDash([]);
  const dark=robotTheme==='dark';for(let i=1;i<10;i++){const x=x0+(x1-x0)*i/10;stroke3D([x,-y,z],[x,y,z],dark?'rgba(0,0,0,.28)':'rgba(96,62,28,.22)',.9)}
