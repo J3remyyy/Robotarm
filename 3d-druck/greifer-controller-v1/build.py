@@ -157,8 +157,10 @@ def gegengewicht():
 PLATE_Z = 106.0          # Unterseite Kopfteil
 LID_Z = 115.5            # Unterseite Drehdeckel
 LID_H = 15.0
-EYE_Z = LID_Z + LID_H + 8          # Gelenkachse über dem Deckel
+SW_W, SW_D, SW_H = 24.0, 20.0, 16.0  # Drehgelenk (Y-Breite, X-Tiefe, Höhe)
+EYE_Z = LID_Z + LID_H + 1 + SW_H / 2   # Kippachse = Mitte Drehgelenk, 1 mm über dem Deckel
 POST_R = 5.5
+WASH_R, WASH_H = 9.0, 4.5   # gedruckte Sicherungsscheibe Ø 18 × 4,5
 GM = 0.9                 # Zahnmodul
 RING_N, PIN_N = 40, 12
 POTI_X = GM * (RING_N - PIN_N) / 2  # 12,6 mm Achsabstand
@@ -193,16 +195,35 @@ def griffdose():
     return g
 
 def kopfteil():
-    """Platte in der Griffdose + Zapfen nach oben (Boden der Platte z=0)."""
-    top = EYE_Z + 6 - PLATE_Z
+    """Platte in der Griffdose + Zapfen nach oben (Boden der Platte z=0).
+    Der Zapfen dreht sich frei im Drehgelenk; oben hält ihn eine M3-Schraube mit Karosseriescheibe Ø 15 mm
+    (muss größer als die Bohrung im Drehgelenk, Ø 11,6 mm, sein)."""
+    top = EYE_Z + SW_H / 2 + 0.3 - PLATE_Z
     p = cyl_z(21.8, 0, 4)
     p += M.cylinder(3, 7, POST_R, SEG).translate((0, 0, 4))
-    p += cyl_z(POST_R, 4, top - POST_R)
-    p += M.sphere(POST_R, SEG).translate((0, 0, top - POST_R))
-    p -= cyl_y(2.15, -10, 10, z=EYE_Z - PLATE_Z)         # M4 Gelenkachse
+    p += cyl_z(POST_R, 4, top)
+    p -= cyl_z(1.3, top - 10, top + 1)                    # M3 axial, selbstschneidend
     p -= cyl_z(3.7, -1, 5, x=POTI_X)                      # Poti
     p -= cyl_z(3, -1, 5, x=-13)                           # Kabel
     return p
+
+def drehgelenk():
+    """Kardan-Mittelstück: senkrechte Bohrung für den Zapfen (Drehen), seitliche M4-Zapfen (Kippen). Mitte im Ursprung."""
+    d = box(-SW_D / 2, SW_D / 2, -SW_W / 2, SW_W / 2, -SW_H / 2, SW_H / 2)
+    d -= cyl_z(POST_R + 0.3, -SW_H, SW_H)                 # Zapfen dreht frei
+    for s in (1, -1):
+        y0, y1 = (SW_W / 2 - 6, SW_W / 2 + 1) if s > 0 else (-SW_W / 2 - 1, -SW_W / 2 + 6)
+        d -= cyl_y(1.7, y0, y1)                           # M4 selbstschneidend, 6 mm tief
+    return d
+
+def sicherungsscheibe():
+    """Gedruckte Scheibe statt Karosseriescheibe: liegt oben auf dem Drehgelenk und hält den Zapfen
+    (muss größer sein als die Bohrung im Drehgelenk, Ø 11,6). Senkung für den M3-Kopf (Ø 5,5 × 3).
+    Unterseite z=0 liegt auf der Zapfenspitze, 0,3 mm über dem Drehgelenk."""
+    s = cyl_z(WASH_R, 0, WASH_H)
+    s -= cyl_z(1.7, -1, WASH_H + 1)                       # M3 Durchgang
+    s -= cyl_z(3.2, WASH_H - 2.5, WASH_H + 1)             # Senkung Schraubenkopf
+    return s
 
 def drehdeckel():
     d = cyl_z(25, 0, LID_H - 1.5) + M.cylinder(1.5, 25, 23.5, SEG).translate((0, 0, LID_H - 1.5))
@@ -216,19 +237,20 @@ def drehdeckel():
     return d
 
 def gabelkopf():
-    """Stangenende -> Gelenk über dem Deckel. Gelenkachse im Ursprung (Y)."""
-    ci = POST_R + 0.6
+    """Stangenende -> Kippgelenk über dem Deckel. Kippachse im Ursprung (Y)."""
+    ci = SW_W / 2 + 0.6
+    co = ci + 6
     f = M()
     for s in (1, -1):
-        y0, y1 = (ci, 13) if s > 0 else (-13, -ci)
+        y0, y1 = (ci, co) if s > 0 else (-co, -ci)
         f += box(-7, 7, y0, y1, 0, FORK_H) + cyl_y(7, y0, y1)
-    blk = box(-36, 7, -13, 13, FORK_H - 13, FORK_H + 13)
+    blk = box(-36, 7, -co, co, FORK_H - 13, FORK_H + 13)
     blk -= box(-37, -15, -9.0, 9.0, FORK_H - 9.0, FORK_H + 9.0)
     # M3-Querloch fluchtet mit dem Loch der Innenstange (8 mm vor ihrem Ende, Stangenende bei x=-15)
     blk -= cyl_z(1.6, FORK_H - 14, FORK_H + 14, x=-23)
     f += blk
-    f -= box(-8, 8, -ci, ci, -8, FORK_H - 13)            # Spalt für Zapfen
-    f -= cyl_y(2.2, -14, 14)                      # M4
+    f -= box(-14, 14, -ci, ci, -15, FORK_H - 13)          # Raum für das Drehgelenk
+    f -= cyl_y(2.2, -co - 1, co + 1)                      # M4-Zapfen
     return f
 
 # ---------- Export ----------
@@ -266,5 +288,7 @@ if __name__ == "__main__":
         export("10_Kopfteil_mit_Zapfen.stl", kopfteil()),
         export("11_Drehdeckel.stl", drehdeckel(), R(math.pi, [1, 0, 0])),
         export("12_Ritzel.stl", ritzel()),
+        export("13_Drehgelenk.stl", drehgelenk()),
+        export("14_Sicherungsscheibe.stl", sicherungsscheibe()),
     ]
     print(json.dumps(rep, indent=1))

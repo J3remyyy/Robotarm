@@ -20,6 +20,8 @@ def arm_parts(pitch, b):
     out["Griffdose"] = griffdose().translate(g0)
     out["Kopfteil"] = kopfteil().translate((g0[0], 0, g0[2] + PLATE_Z))
     out["Drehdeckel"] = drehdeckel().translate((g0[0], 0, g0[2] + LID_Z))
+    out["Drehgelenk"] = drehgelenk().translate(tuple(axle))
+    out["Sicherungsscheibe"] = sicherungsscheibe().translate((axle[0], 0, axle[2] + SW_H / 2 + 0.3))
     out["Ritzel"] = ritzel().translate((g0[0] + POTI_X, 0, g0[2] + PLATE_Z + 4 + 7.5))
     return out, axle
 
@@ -65,7 +67,8 @@ FILES = {
     "Säule oben": "04_Saeule_oben_Scharnier.stl", "Teleskop außen": "05_Teleskop_aussen.stl",
     "Teleskop innen": "06_Teleskop_innen.stl", "Gegengewicht": "07_Gegengewicht.stl", "Gabelkopf": "08_Gabelkopf.stl",
     "Griffdose": "09_Griffdose.stl", "Kopfteil": "10_Kopfteil_mit_Zapfen.stl", "Drehdeckel": "11_Drehdeckel.stl",
-    "Ritzel": "12_Ritzel.stl",
+    "Ritzel": "12_Ritzel.stl", "Drehgelenk": "13_Drehgelenk.stl",
+    "Sicherungsscheibe": "14_Sicherungsscheibe.stl",
 }
 
 def export_montage(pitch=20, b=90):

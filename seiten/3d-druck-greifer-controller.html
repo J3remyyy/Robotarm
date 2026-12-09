@@ -38,6 +38,7 @@ aside .head p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
 .part .no{font:11px ui-monospace,monospace;color:var(--muted)}
 .part[aria-selected=true] .no{color:var(--orange)}
 .part .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.part .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-left:7px;vertical-align:1px}
 .part .dm{font:10px ui-monospace,monospace;color:var(--muted)}
 aside .foot{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap}
 
@@ -83,6 +84,27 @@ tbody tr.sel td:first-child{box-shadow:inset 3px 0 var(--orange)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 .box h3{margin:6px 0 10px;font-size:16px;font-weight:600}
 .box ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.7}
+.wiring{margin-top:28px}
+.wiring svg{width:100%;height:auto;max-height:640px;display:block;margin:6px 0 4px}
+.wiring .pt{fill:var(--field);stroke:var(--muted);stroke-width:1}
+.wiring .pt2{fill:var(--line);stroke:var(--muted);stroke-width:.6}
+.wiring .acc{fill:#2f9fb4;stroke:#2f9fb4}
+.wiring .hid{fill:none;stroke:var(--muted);stroke-width:.7;stroke-dasharray:3 2}
+.wiring .tbl{stroke:var(--line);stroke-width:2}
+.wiring .fsr{fill:#ed7e2a;opacity:.55}
+.wiring .cab{fill:none;stroke:#2f7fd8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wiring .bundle{stroke-width:3}
+.wiring .sen{fill:#ed7e2a;stroke:var(--card);stroke-width:1.2}
+.wiring svg .num{font:700 8px -apple-system,sans-serif;fill:#fff;text-anchor:middle}
+.wiring .ard{fill:var(--ink);opacity:.9}
+.wiring .lbl{font:7px -apple-system,sans-serif;fill:var(--muted)}
+.wiring .lbl.c{fill:var(--card);text-anchor:middle;font-weight:600}
+.wiring .lbl.sm{font-size:6.5px}.wiring .lbl.e{text-anchor:end}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 16px}
+.legend .k{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.legend .k.sen{background:#ed7e2a;border-radius:50%;width:10px}.legend .k.cab{height:3px;background:#2f7fd8;vertical-align:3px}
+.legend .k.hid{border:1px dashed var(--muted)}.legend .k.acc{background:#2f9fb4}
+.notes{margin:16px 0 0;padding-left:18px;color:var(--muted);line-height:1.7;font-size:13px}
 .cols3{grid-template-columns:repeat(3,1fr)}
 #montage{padding-top:20px}
 table.bom td{vertical-align:top}
@@ -102,7 +124,7 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
 <div class="work">
   <aside>
     <div class="head">
-      <div class="tag">Dateien · 12 Druckteile</div>
+      <div class="tag" id="count">Dateien · Druckteile</div>
       <h2>Greifer-Controller</h2>
       <p>Teil anklicken, um es im Modell hervorzuheben. Im Modus „Druckbett“ liegt es so, wie es gedruckt wird.</p>
     </div>
@@ -151,13 +173,14 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
         <li>Zahnräder (Drehdeckel, Ritzel) langsam und mit 0,12–0,16 mm drucken.</li>
         <li>Löcher haben 0,15 mm Spiel; die D-Wellen-Aufnahmen passen auf 6-mm-Potiwellen.</li>
         <li>Den Fuß mit 10 % Füllung drucken – er bekommt ohnehin Sand als Gewicht.</li>
+        <li>Die Sicherungsscheibe mit 100 % Füllung drucken, damit sie sich unter der Schraube nicht verbiegt.</li>
       </ul>
     </div>
     <div class="box">
       <div class="tag">Filament · Schätzung</div>
       <h3>ca. 450–650 g PLA</h3>
       <ul>
-        <li>Massiv wären es 855 cm³ ≈ 1.060 g; mit 3 Wänden und 15–20 % Füllung etwa die Hälfte.</li>
+        <li>Massiv wären es 875 cm³ ≈ 1.085 g; mit 3 Wänden und 15–20 % Füllung etwa die Hälfte.</li>
         <li>Allein der Fuß macht gut 40 % des Materials aus.</li>
         <li>Kosten etwa 8–15 € Filament, dazu rund 1 € Strom bei 25–35 h Druckzeit.</li>
         <li>Genaue Werte zeigt der Slicer, wenn alle STL-Dateien geladen sind.</li>
@@ -179,7 +202,8 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
       <tr><td>Teleskop-Anschlag</td><td>M3 × 8</td><td class="num hide-s">1</td><td><b>nicht länger</b> – die Spitze läuft in der Nut, M3 × 10 klemmt die Stange</td></tr>
       <tr><td>Jojo + Poti auf der Sensorplatte</td><td>M3 × 8 (oder M2,5)</td><td class="num hide-s">2</td><td>selbstschneidend in Ø 2,8 mm</td></tr>
       <tr><td>Gabelkopf ↔ Innenstange</td><td>M3 × 30 + Mutter M3</td><td class="num hide-s">1</td><td>senkrecht durch Block und Stange</td></tr>
-      <tr><td>Griffgelenk</td><td>M4 × 35 + Stoppmutter M4</td><td class="num hide-s">1</td><td>nur so fest, dass der Griff noch frei pendelt</td></tr>
+      <tr><td>Drehgelenk ↔ Gabelkopf</td><td>M4 × 10 mm (Zapfen Drehgelenk)</td><td class="num hide-s">2</td><td>von außen durch die Gabel, selbstschneidend ins Drehgelenk – nur so fest, dass es frei kippt</td></tr>
+      <tr><td>Zapfen-Sicherung</td><td>M3 × 10 mm + Sicherungsscheibe (Teil 14, gedruckt)</td><td class="num hide-s">1 + 1</td><td>oben axial in den Zapfen des Kopfteils, der Kopf sitzt versenkt. Statt der gedruckten Scheibe geht auch eine Karosseriescheibe M3, Ø 15 mm. Wichtig: Die Scheibe muss <b>größer als 11,6 mm</b> sein (Loch im Drehgelenk) – eine normale M3-Scheibe (Ø 7–9 mm) hält nicht. Fest anziehen ist okay: der Zapfen steht 0,3 mm über, der Griff dreht trotzdem frei.</td></tr>
       <tr><td>Deckelring ↔ Fuß</td><td>M4 × 16</td><td class="num hide-s">2</td><td>in die zwei Schraubdome im Fuß</td></tr>
       <tr><td>Kopfteil ↔ Griffdose</td><td>Sekundenkleber</td><td class="num hide-s">–</td><td>damit sich die Dose beim Drehen am Deckel nicht mitdreht</td></tr>
       <tr><td>Sensoren</td><td>Potentiometer, 6-mm-D-Welle, M7-Gewindehals, Welle ≥ 15 mm</td><td class="num hide-s">4</td><td>Fuß, Scharnier, Teleskop, Drehdeckel – Muttern liegen bei</td></tr>
@@ -211,11 +235,99 @@ footer{padding:18px 30px;border-top:1px solid var(--line);color:var(--muted);fon
       <div class="tag">Griff</div>
       <h3>Drehdeckel und Ritzel</h3>
       <ul>
-        <li>Der Griff hängt an der M4-Schraube im Gabelkopf und bleibt dadurch immer senkrecht.</li>
+        <li>Der Griff hängt über das Drehgelenk (Kardan) im Gabelkopf: Es kippt an zwei M4-Zapfen, der Zapfen des Kopfteils dreht sich frei darin. So bleibt der Griff senkrecht und dreht beim Schwenken des Arms mit.</li>
         <li>Das Kopfteil trägt ein Poti mit dem Ritzel. Dreht man den Deckel, dreht seine Innenverzahnung das Ritzel.</li>
         <li>Übersetzung 40 : 12 – der Deckel lässt sich nur etwa 80–90° drehen, bevor das Poti am Anschlag ist.</li>
       </ul>
     </div>
+  </div>
+
+  <div class="box wiring" id="elektronik">
+    <div class="tag">Elektronik · Seitenansicht, maßstäblich</div>
+    <h3>Wo die Potis sitzen und wie die Kabel laufen</h3>
+    <svg viewBox="-150 -6 470 356" role="img" aria-label="Seitenansicht des Controllers mit Sensoren und Kabelweg">
+      <defs>
+        <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5"><circle cx="3" cy="3" r="2.4" class="cab-end"/></marker>
+      </defs>
+      <!-- Tisch -->
+      <line x1="-150" y1="340" x2="320" y2="340" class="tbl"/>
+      <!-- Fuß, Deckelring, Säule -->
+      <rect x="-85" y="300" width="170" height="40" class="pt"/>
+      <rect x="-77" y="300" width="154" height="4" class="pt2"/>
+      <rect x="-13" y="329" width="26" height="11" class="hid"/>
+      <rect x="-18" y="85" width="36" height="215" class="pt"/>
+      <rect x="-15" y="45" width="30" height="47" class="pt"/><circle cx="0" cy="60" r="15" class="pt"/>
+      <!-- Arm (20° geneigt um die Scharnierachse) -->
+      <g transform="translate(0,60) rotate(20)">
+        <rect x="-100" y="-24" width="44" height="34" class="pt"/>
+        <rect x="-56" y="-10" width="48" height="20" class="pt"/>
+        <rect x="-20" y="-12" width="220" height="24" class="pt"/>
+        <circle r="15" class="pt"/>
+        <rect x="30" y="-17" width="42" height="5" class="pt"/>
+        <rect x="184" y="-16" width="12" height="4" class="pt"/>
+        <rect x="200" y="-8.8" width="90" height="17.6" class="pt"/>
+        <rect x="90" y="-8.8" width="110" height="17.6" class="hid"/>
+        <rect x="269" y="-13" width="43" height="26" class="pt"/>
+        <rect x="298" y="0" width="14" height="30" class="pt"/>
+        <!-- Kabel Teleskop-Sensor -->
+        <path d="M51 -22 L51 -26 L-4 -26" class="cab"/>
+        <!-- Kabelbündel vom Griff unter dem Rohr, mit Schlaufe für 14 cm Auszug -->
+        <path d="M240 18 C 230 60, 180 60, 175 18 L 10 18" class="cab"/>
+        <circle cx="51" cy="-26" r="7" class="sen"/><text x="51" y="-23.5" class="num">3</text>
+      </g>
+      <!-- Griff -->
+      <rect x="266" y="184.5" width="20" height="16" class="pt acc"/>
+      <rect x="251" y="201.5" width="50" height="15" class="pt"/>
+      <rect x="251" y="217" width="50" height="115" class="pt"/>
+      <rect x="254.5" y="222" width="43.6" height="4" class="hid"/>
+      <rect x="270.8" y="184" width="11" height="38" class="hid"/>
+      <rect x="283" y="208.5" width="12.4" height="6" class="hid"/>
+      <rect x="299" y="247" width="4" height="60" class="fsr"/>
+      <!-- Kabel im Griff: Poti und Drucksensor zum Ausgang links -->
+      <path d="M289 238 L289 252 L251 252" class="cab"/>
+      <path d="M301 245 L297 245 L297 256 L251 256" class="cab"/>
+      <!-- Griff → Arm (Schlaufe, weil der Griff kippt und dreht) -->
+      <path d="M251 254 C 226 256, 230 210, 219 159" class="cab"/>
+      <!-- Teleskop + Griff → Scharnier → an der Säule herunter → über den Fuß → Arduino -->
+      <path d="M2 40 C 14 44, 24 56, 24 84 L 24 296 L -80 296 C -100 296, -105 300, -105 306" class="cab bundle"/>
+      <path d="M5 77 C 14 80, 20 82, 24 90" class="cab"/>
+      <path d="M8 66 C 16 70, 22 76, 24 84" class="cab"/>
+      <!-- Fuß-Poti: Kabelkanal unten nach hinten -->
+      <path d="M0 337 L-85 337 L-105 330" class="cab"/>
+      <!-- Arduino -->
+      <rect x="-140" y="304" width="44" height="32" rx="3" class="ard"/>
+      <text x="-118" y="318" class="lbl c">Arduino</text><text x="-118" y="328" class="lbl c sm">A0–A4</text>
+      <!-- Sensoren -->
+      <circle cx="0" cy="333" r="7" class="sen"/><text x="0" y="335.5" class="num">1</text>
+      <circle cx="0" cy="60" r="7" class="sen"/><text x="0" y="62.5" class="num">2</text>
+      <circle cx="289" cy="234" r="7" class="sen"/><text x="289" y="236.5" class="num">4</text>
+      <circle cx="312" cy="277" r="7" class="sen"/><text x="312" y="279.5" class="num">5</text>
+      <!-- Hinweise -->
+      <text x="-82" y="290" class="lbl sm">Schlaufe: Säule dreht ~270°</text>
+      <text x="150" y="148" class="lbl sm">Schlaufe: 14 cm Auszug</text>
+      <text x="228" y="275" class="lbl sm e">Schlaufe: Griff kippt/dreht</text>
+      <text x="292" y="196" class="lbl sm">Drehgelenk</text>
+    </svg>
+    <div class="legend">
+      <span><i class="k sen"></i>Sensor</span><span><i class="k cab"></i>Kabel</span><span><i class="k hid"></i>verdeckt</span><span><i class="k acc"></i>Drehgelenk</span>
+    </div>
+    <table class="bom wires">
+      <thead><tr><th>Nr.</th><th>Sensor</th><th>Wo er sitzt</th><th>Kabelweg</th><th class="hide-s">Pin*</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Poti Drehung</td><td>von unten in der Poti-Kammer des Fußes, Welle nach oben in die Säule</td><td>durch den Kanal unten im Fuß nach hinten raus</td><td class="num hide-s">A0</td></tr>
+        <tr><td class="num">2</td><td>Poti Neigung</td><td>außen auf der Gabelplatte der oberen Säule, gegenüber der M8-Schraube</td><td>außen an der Säule herunter (Kabelbinder)</td><td class="num hide-s">A1</td></tr>
+        <tr><td class="num">3</td><td>Teleskop-Auszug</td><td>auf der Sensorplatte oben am Außenrohr</td><td>oben auf dem Rohr nach hinten zum Scharnier, dann mit 2 an der Säule herunter</td><td class="num hide-s">A2</td></tr>
+        <tr><td class="num">4</td><td>Poti Drehdeckel</td><td>im Kopfteil, Gehäuse hängt in der Griffdose, Ritzel oben im Deckel</td><td>in der Dose zum Kabelausgang (links, 80 mm hoch), dann unter dem Teleskop nach hinten</td><td class="num hide-s">A3</td></tr>
+        <tr><td class="num">5</td><td>Drucksensor (Greifen)</td><td>in der Mulde außen an der Griffdose, Anschlussfahne durch den Schlitz nach innen</td><td>wie 4 – beide Kabel gemeinsam aus der Dose</td><td class="num hide-s">A4</td></tr>
+      </tbody>
+    </table>
+    <ul class="notes">
+      <li>Jedes Poti hat 3 Adern: 5 V, GND und Signal (Mitte). 5 V und GND laufen gemeinsam, das Bündel braucht also nur 7 Adern. Dünne, flexible Litze nehmen (z. B. Silikonlitze 0,14 mm² oder Flachbandkabel).</li>
+      <li>Der Drucksensor braucht einen 10-kΩ-Widerstand vom Signal nach GND – den am besten direkt am Arduino einlöten.</li>
+      <li>An jedem beweglichen Gelenk eine lockere Schlaufe lassen: unten (Säule dreht), am Scharnier, am Teleskop (14 cm Weg) und am Griff.</li>
+      <li>Die untere Säule hat einen Kabelaustritt (Ø 8 mm), aber oben ist die Säule durch die Kappe geschlossen. Darum laufen die Kabel bisher außen. Wer sie innen führen will, bohrt unter der Kappe ein 8-mm-Loch.</li>
+      <li>* Pin-Belegung ist ein Vorschlag; euer bisheriger Sketch liest ein Poti an A0.</li>
+    </ul>
   </div>
 </section>
 <footer>HfG · 2. Semester · Interface Design · Greifer-Controller, Version 1</footer>
@@ -238,18 +350,22 @@ const PARTS = [
     text:'Vierkantstange, die im Außenrohr gleitet. Eine Nut begrenzt den Weg, vorne verbindet eine M3-Schraube sie mit dem Gabelkopf.' },
   { file:'07_Gegengewicht.stl', name:'Gegengewicht', group:'Arm', size:[92,44,34], vol:40.1,
     text:'Steckt hinten im Teleskop. Die Schale wird mit Gewicht gefüllt, damit der Arm in jeder Neigung von selbst stehen bleibt.' },
-  { file:'08_Gabelkopf.stl', name:'Gabelkopf', group:'Arm', size:[43,50,26], vol:26.3,
-    text:'Verbindet das Stangenende (M3 × 30) mit dem Griff: ein Gelenk mit M4-Achse direkt über dem Drehdeckel, an dem der Griff frei pendelt.' },
+  { file:'08_Gabelkopf.stl', name:'Gabelkopf', group:'Arm', size:[43,50,37.2], vol:38.3,
+    text:'Verbindet die Teleskopstange (M3 × 30) mit dem Drehgelenk. Das Drehgelenk hängt an zwei seitlichen M4-Zapfen in der Gabel und kann darin kippen.' },
   { file:'09_Griffdose.stl', name:'Griffdose', group:'Griff', size:[50,50,115], vol:55.4,
     text:'Der Griff in der Hand, Ø 50 × 115 mm. Seitlich eine Mulde für den Drucksensor zum Greifen, unten der Kabelausgang.' },
-  { file:'10_Kopfteil_mit_Zapfen.stl', name:'Kopfteil mit Zapfen', group:'Griff', size:[43.6,43.6,38.5], vol:8.7,
-    text:'Platte oben in der Griffdose mit Zapfen zum Gabelkopf. Trägt das Poti, das die Drehung des Deckels misst.' },
+  { file:'10_Kopfteil_mit_Zapfen.stl', name:'Kopfteil mit Zapfen', group:'Griff', size:[43.6,43.6,41.8], vol:9.3,
+    text:'Sitzt oben in der Griffdose und trägt das Poti für den Drehdeckel. Sein Zapfen dreht sich frei im Drehgelenk und ist oben mit einer M3-Schraube und der Sicherungsscheibe (Teil 14) gesichert, die auf dem Drehgelenk aufliegt.' },
   { file:'11_Drehdeckel.stl', name:'Drehdeckel', group:'Griff', size:[50,50,15], vol:19.1,
     text:'Geriffelter Drehring oben auf dem Griff mit Innenverzahnung (40 Zähne, Modul 0,9). Eine Kerbe markiert die Nullstellung.' },
   { file:'12_Ritzel.stl', name:'Ritzel', group:'Griff', size:[12.6,12.6,6], vol:0.4,
     text:'Kleines Zahnrad (12 Zähne) auf der Poti-Welle, greift in die Verzahnung des Drehdeckels.' },
+  { file:'13_Drehgelenk.stl', name:'Drehgelenk', group:'Griff', size:[20,24,16], vol:5.9, color:0x2f9fb4,
+    text:'Kardan-Mittelstück über dem Drehdeckel: kippt an zwei seitlichen M4-Zapfen im Gabelkopf, der Zapfen der Griffdose dreht sich frei darin. So dreht sich die Griffdose beim Schwenken des Arms mit.' },
+  { file:'14_Sicherungsscheibe.stl', name:'Sicherungsscheibe', group:'Griff', size:[18,18,4.5], vol:1.0,
+    text:'Gedruckte Scheibe Ø 18 mm, die oben auf dem Drehgelenk liegt und den Zapfen des Kopfteils hält – Ersatz für eine Karosseriescheibe. Die M3-Schraube sitzt versenkt. Mit 100 % Füllung drucken.' },
 ];
-const FILESIZE = {'01_Fuss.stl':188284,'02_Fuss_Deckelring.stl':58084,'03_Saeule_unten.stl':111884,'04_Saeule_oben_Scharnier.stl':154884,'05_Teleskop_aussen.stl':105584,'06_Teleskop_innen.stl':16884,'07_Gegengewicht.stl':16884,'08_Gabelkopf.stl':75784,'09_Griffdose.stl':84084,'10_Kopfteil_mit_Zapfen.stl':141784,'11_Drehdeckel.stl':119684,'12_Ritzel.stl':20984};
+const FILESIZE = {'01_Fuss.stl':188284,'02_Fuss_Deckelring.stl':58084,'03_Saeule_unten.stl':111884,'04_Saeule_oben_Scharnier.stl':154884,'05_Teleskop_aussen.stl':105584,'06_Teleskop_innen.stl':16884,'07_Gegengewicht.stl':16884,'08_Gabelkopf.stl':75584,'09_Griffdose.stl':84084,'10_Kopfteil_mit_Zapfen.stl':79484,'11_Drehdeckel.stl':119684,'12_Ritzel.stl':20984,'13_Drehgelenk.stl':44084,'14_Sicherungsscheibe.stl':43284};
 
 const fmt = (n, d=1) => n.toLocaleString('de-DE', { maximumFractionDigits:d, minimumFractionDigits:0 });
 const sizeTxt = s => s.map(v => fmt(v)).join(' × ') + ' mm';
@@ -263,12 +379,13 @@ const V = () => window.viewer;   // wird vom 3D-Modul gesetzt, falls three.js l�
 
 /* ---------- Liste & Tabelle ---------- */
 const list = document.getElementById('list'), rows = document.getElementById('rows');
+document.getElementById('count').textContent = `Dateien · ${PARTS.length} Druckteile`;
 let lastGroup = '';
 PARTS.forEach((p, i) => {
   if (p.group !== lastGroup) { lastGroup = p.group; const g = document.createElement('div'); g.className='group'; g.textContent = p.group; list.append(g); }
   const b = document.createElement('button');
   b.type='button'; b.className='part'; b.setAttribute('role','option'); b.setAttribute('aria-selected','false'); b.dataset.i=i;
-  b.innerHTML = `<span class="no">${no(i)}</span><span class="nm">${p.name}</span><span class="dm">${Math.round(Math.max(...p.size))} mm</span>`;
+  b.innerHTML = `<span class="no">${no(i)}</span><span class="nm">${p.name}${p.color ? `<i class="sw" style="background:#${p.color.toString(16).padStart(6,'0')}"></i>` : ''}</span><span class="dm">${Math.round(Math.max(...p.size))} mm</span>`;
   b.addEventListener('click', () => select(S.selected === i && S.mode === 'assembly' ? -1 : i, true));
   list.append(b);
   const tr = document.createElement('tr'); tr.dataset.i = i;
@@ -366,6 +483,7 @@ function makeMats() {
     base: new THREE.MeshStandardMaterial({ color:base, roughness:.65, metalness:.05 }),
     hover: new THREE.MeshStandardMaterial({ color:dark ? 0xb5b5b5 : 0xf2f2f2, roughness:.6, emissive:0xed7e2a, emissiveIntensity:.12 }),
     sel: new THREE.MeshStandardMaterial({ color:0xed7e2a, roughness:.5 }),
+    accent: Object.fromEntries(PARTS.filter(p => p.color).map(p => [p.file, new THREE.MeshStandardMaterial({ color:p.color, roughness:.55 })])),
     ghost: new THREE.MeshStandardMaterial({ color:base, roughness:.7, transparent:true, opacity:.16, depthWrite:false }),
     edge: new THREE.LineBasicMaterial({ color:edge, transparent:true, opacity:dark ? .55 : .35 }),
     edgeGhost: new THREE.LineBasicMaterial({ color:edge, transparent:true, opacity:.06 }),
@@ -448,7 +566,8 @@ function applyExplode() {
 function paint() {
   meshes.forEach((m, i) => {
     const some = S.selected >= 0;
-    m.material = i === S.selected ? mats.sel : some ? (i === hovered ? mats.hover : mats.ghost) : (i === hovered ? mats.hover : mats.base);
+    const own = mats.accent[PARTS[i].file] || mats.base;
+    m.material = i === S.selected ? mats.sel : some ? (i === hovered ? mats.hover : mats.ghost) : (i === hovered ? mats.hover : own);
     m.userData.edge.material = some && i !== S.selected ? mats.edgeGhost : mats.edge;
     m.renderOrder = some && i !== S.selected ? 1 : 0;
   });
